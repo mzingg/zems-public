@@ -79,7 +79,7 @@
     release/<version> git tag.
   -->
   <properties>
-    <revision>0.0.15</revision>
+    <revision>0.0.16</revision>
     <!-- Reproducible builds: fixed timestamp for all archive entries. REQUIRED on Maven 3 — without it,
          maven-archiver falls back to the SOURCE_DATE_EPOCH env var, which the nix dev shell sets to
          1980-01-01T00:00:00Z, two seconds below the JDK jar tool's minimum (zip timestamps start at
@@ -90,8 +90,10 @@
   <modules>
     <module>.mvn/parent_common</module>
     <module>.mvn/parent_java</module>
-    <module>10_lib/common</module>
+    <module>10_lib/common_test_support</module>
     <module>10_lib/value</module>
+    <module>10_lib/value_test_support</module>
+    <module>10_lib/value_tests</module>
   </modules>
 
   <profiles>
@@ -260,7 +262,7 @@
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>versions-maven-plugin</artifactId>
-          <version>2.25.2</version>
+          <version>2.25.3</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -294,7 +296,7 @@
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>flatten-maven-plugin</artifactId>
-          <version>1.9.0</version>
+          <version>1.10.1</version>
           <configuration>
             <flattenMode>resolveCiFriendliesOnly</flattenMode>
             <updatePomFile>true</updatePomFile>

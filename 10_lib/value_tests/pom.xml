@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="http://maven.apache.org/POM/4.0.0"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.zems.mvn</groupId>
+    <artifactId>parent_java</artifactId>
+    <version>${revision}</version>
+    <relativePath>../../.mvn/parent_java</relativePath>
+  </parent>
+
+  <groupId>dev.zems.lib</groupId>
+  <artifactId>value_tests</artifactId>
+
+  <name>ZEMS (lib) | Value Tests</name>
+  <description>The tests of ZEMS Value. Holds no code of its own.</description>
+
+  <properties>
+    <!-- Marks this module for the public mirror (zems-public); see the value POM for the mechanism. -->
+    <zems.public>true</zems.public>
+    <!-- In the public mirror only so value's tests build; central-publishing leaves it out of the bundle. -->
+    <skipPublishing>true</skipPublishing>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>dev.zems.lib</groupId>
+      <artifactId>value</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>dev.zems.lib</groupId>
+      <artifactId>value_test_support</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>dev.zems.lib</groupId>
+      <artifactId>common_test_support</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!--
+      jackson-dataformat-cbor is a test-only ecosystem-parity gate. Our binary wire is CBOR
+      (RFC 8949); the Jackson CBOR codec is the most-deployed Java CBOR implementation, so
+      "our writer → Jackson reader" (and the reverse) is a meaningful interop assertion.
+      Test-scope only — the runtime library still has zero external dependencies.
+    -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-cbor</artifactId>
+      <version>2.23.0</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- No main code: build the empty jar anyway, since install and central-publishing need a main artifact. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <skipIfEmpty>false</skipIfEmpty>
+        </configuration>
+      </plugin>
+      <!-- The tests here cover another module's classes: report-aggregate reports them from this module's own
+           execution data. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>report-aggregate</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report-aggregate</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

@@ -1,7 +1,4 @@
 module dev.zems.lib.value {
-  requires static org.junit.jupiter.api;
-  requires static org.assertj.core;
-
   exports dev.zems.lib.value;
   exports dev.zems.lib.value.builtin;
   exports dev.zems.lib.value.cache;
@@ -14,5 +11,4 @@ module dev.zems.lib.value {
   exports dev.zems.lib.value.valueio.format.json;
   exports dev.zems.lib.value.json;
   exports dev.zems.lib.value.json.engine;
-  exports dev.zems.lib.value.junit;
 }

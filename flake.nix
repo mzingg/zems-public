@@ -31,7 +31,7 @@
         # Official nixpkgs OpenJDK 25 — the supported floor, and now also the build JVM
         # (build equals ship; see the monorepo CLAUDE.md "Java Toolchain").
         jdk25 = pkgs.openjdk25;
-        # nixpkgs Maven (3.9.x line), run on the pinned JDK. The promoted .nix/pkgs/maven.nix
+        # nixpkgs Maven 3, run on the pinned JDK. The promoted .nix/pkgs/maven.nix
         # (Maven 4) is unused here; it rides along from the monorepo allow-list.
         maven3 = pkgs.maven.override { jdk_headless = jdk25; };
         # Pinned Prettier (+ prettier-plugin-java) — the single formatter treefmt drives. Exposed here so the

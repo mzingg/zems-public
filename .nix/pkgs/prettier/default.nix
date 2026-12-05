@@ -24,7 +24,7 @@ buildNpmPackage {
   version = prettierVersion;
   src = ./.;
 
-  npmDepsHash = "sha256-7y71aTnpKf3kQf+j2ubmE2TELDZMLuHaNilN0QfWb2U=";
+  npmDepsHash = "sha256-evRvaOgF97GbAMdmA4g5dr7IwAUrb4czKu6hIDOnOf4=";
 
   nodejs = nodejs_24;
   nativeBuildInputs = [ makeWrapper ];

@@ -19,7 +19,6 @@ test('landing page shows the suite overview and links every library @Smoke', asy
 
   await expect(page).toHaveTitle('ZEMS');
   await expect(page.getByRole('heading', {level: 1, name: 'ZEMS'})).toBeVisible();
-  await expect(page.locator('article a[href="/common"]').first()).toBeVisible();
   await expect(page.locator('article a[href="/value"]').first()).toBeVisible();
   await expect(page.getByTestId('footer')).toContainText('Apache License 2.0');
 });

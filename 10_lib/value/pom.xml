@@ -25,40 +25,4 @@
     <zems.public>true</zems.public>
   </properties>
 
-  <dependencies>
-    <!-- @ContractTest / @JourneyTest (dev.zems.lib.common.junit). -->
-    <dependency>
-      <groupId>dev.zems.lib</groupId>
-      <artifactId>common</artifactId>
-      <scope>test</scope>
-    </dependency>
-
-    <!-- Needed only by the dev.zems.lib.value.junit test helpers; optional, so consumers bring their own. -->
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-api</artifactId>
-      <scope>compile</scope>
-      <optional>true</optional>
-    </dependency>
-    <dependency>
-      <groupId>org.assertj</groupId>
-      <artifactId>assertj-core</artifactId>
-      <scope>compile</scope>
-      <optional>true</optional>
-    </dependency>
-
-    <!--
-      jackson-dataformat-cbor is a test-only ecosystem-parity gate. Our binary wire is CBOR
-      (RFC 8949); the Jackson CBOR codec is the most-deployed Java CBOR implementation, so
-      "our writer → Jackson reader" (and the reverse) is a meaningful interop assertion.
-      Test-scope only — the runtime library still has zero external dependencies.
-    -->
-    <dependency>
-      <groupId>com.fasterxml.jackson.dataformat</groupId>
-      <artifactId>jackson-dataformat-cbor</artifactId>
-      <version>2.23.0</version>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
-
 </project>

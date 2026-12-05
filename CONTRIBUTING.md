@@ -17,7 +17,7 @@ merged into `main` directly. This keeps the published history clean and lets the
 
 ## Build and test
 
-The build uses a pinned toolchain (JDK + Maven 3.9) provided through Nix:
+The build uses a pinned toolchain (JDK 25 + Maven 3) provided through Nix:
 
 ```bash
 nix develop --command mvn -B -PcommitGate verify

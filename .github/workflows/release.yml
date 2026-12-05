@@ -74,5 +74,5 @@ jobs:
           nix develop .#release --command \
             mvn -B -T1 -Prelease,releaseGate \
               -s .mvn/release-settings.xml \
-              -pl 10_lib/value -am \
+              -pl 10_lib/value,10_lib/value_test_support,10_lib/value_tests -am \
               deploy

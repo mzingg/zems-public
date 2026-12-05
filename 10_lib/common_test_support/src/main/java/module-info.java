@@ -1,7 +1,7 @@
-module dev.zems.lib.common {
+module dev.zems.lib.common.junit {
+  requires transitive org.junit.jupiter.api;
   requires java.management;
   requires jdk.management;
-  requires static org.junit.jupiter.api;
 
   exports dev.zems.lib.common.junit;
 }

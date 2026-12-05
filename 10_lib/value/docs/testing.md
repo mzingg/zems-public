@@ -1,20 +1,7 @@
 # Testing with ValueAssertions
 
-The main jar carries fluent AssertJ assertions for `Value` in `dev.zems.lib.value.junit`. JUnit and AssertJ are optional
-dependencies of the library, so add them to your own test scope:
-
-```xml
-<dependency>
-  <groupId>org.assertj</groupId>
-  <artifactId>assertj-core</artifactId>
-  <scope>test</scope>
-</dependency>
-<dependency>
-  <groupId>org.junit.jupiter</groupId>
-  <artifactId>junit-jupiter</artifactId>
-  <scope>test</scope>
-</dependency>
-```
+The fluent AssertJ assertions for `Value` live in `dev.zems.lib.value.junit`, in the test-support module
+`value_test_support`. Add it to your test scope as [Setup](setup.md) shows; it brings AssertJ with it.
 
 `ValueAssertions` extends AssertJ's `Assertions`, so one static import gives you the `Value`-aware `assertThat` overload
 next to all the standard ones:
@@ -67,9 +54,8 @@ void personRoundTrips(RoundTripFormatHarness.Format format) {
 
 ## Choosing
 
-**Dependencies.** AssertJ for the assertions; JUnit Jupiter as well when you use the harness, which is built for
-`@ParameterizedTest`. Both stay in your test scope; the library declares them optional, so a consumer that does not test
-with them never sees them.
+**Dependencies.** The test-support module brings AssertJ. Add JUnit Jupiter yourself when you use the harness, which is
+built for `@ParameterizedTest`.
 
 **`isNullValue()`, not `isNull()`.** AssertJ's `isNull()` asks whether the reference is `null`; a `Value` reference
 never is. `isNullValue()` asks whether the value is the null marker. The same holds for the other state checks:

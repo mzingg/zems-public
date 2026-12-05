@@ -14,23 +14,23 @@
   </parent>
 
   <groupId>dev.zems.lib</groupId>
-  <artifactId>common</artifactId>
+  <artifactId>common_test_support</artifactId>
 
-  <name>ZEMS (lib) | Common</name>
-  <description>ZEMS Common holds the helpers the ZEMS libraries are built and tested with: JUnit tags that sort tests into contract and journey tests, and a per-thread allocation measurement.</description>
+  <name>ZEMS (lib) | Common Test Support</name>
+  <description>JUnit tags that sort ZEMS tests into contract and journey tests, and a per-thread allocation measurement.</description>
 
   <properties>
     <!-- Marks this module for the public mirror (zems-public); see the value POM for the mechanism. -->
     <zems.public>true</zems.public>
+    <!-- In the public mirror only so value's tests build; central-publishing leaves it out of the bundle. -->
+    <skipPublishing>true</skipPublishing>
   </properties>
 
   <dependencies>
-    <!-- Needed only by the dev.zems.lib.common.junit test annotations; optional, so consumers bring their own. -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
       <scope>compile</scope>
-      <optional>true</optional>
     </dependency>
   </dependencies>
 
