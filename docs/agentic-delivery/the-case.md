@@ -2,17 +2,17 @@
 
 ## Business Case
 
-The main cost of a delivery process is the team: its people cost the same every month, however their hours are spent.
-Model tokens, in contrast, are a small variable cost on top. Imagine how many autonomous development iterations you can
-buy for what one senior engineer costs per day.
+The biggest cost in delivery is the team. People cost the same amount every month, no matter how their hours are spent.
+In contrast, model tokens are a small variable cost on top. Think about how many autonomous development iterations you
+can buy for what one senior engineer costs per day.
 
-The goal of this process is therefore to get as much delivered output as possible out of a team's fixed cost: every
-human interaction should be impactful and short, and the delivery should match the specification in the first iteration.
+The goal of this process is to get as much delivered output as possible out of the team's fixed cost. Every human
+interaction should be short and impactful. The delivery should match the specification in the first iteration.
 
-The business case bet is that deliberately using the most capable models, like Fable, will be more cost-effective than
-having more and lower-quality iterations with cheaper or local models. Also we use the same, very capable models, to
-self-improve, capture the project stakeholders' vision and improve the harness over time. Costs are optimised only once
-quality and effectiveness hold, for example by moving well-specified steps to cheaper models, never before.
+The business bet is this: deliberately using the most capable models, like Fable, will be more cost-effective than
+having more iterations of lower quality with cheaper or local models. We also use these same models to self-improve,
+capture the vision of the project stakeholders, and improve the harness over time. Costs are optimised only once quality
+and effectiveness hold, never before. For example, well-specified steps might then move to cheaper models.
 
 ```mermaid
 flowchart TB
@@ -26,14 +26,14 @@ flowchart TB
   end
 ```
 
-Because a team's cost is fixed, the success of the process (and proof that the bet is won) can only be measured using
-already established metrics, for example with the DevOps Research and Assessment (DORA) metrics (deployment frequency,
-lead time for changes, change failure rate and time to restore service), before and after the process is introduced and
-continuously tracking them over the whole life of a project.
+Since a team's cost stays the same, the success of the process (and proof that the bet is won) can only be measured
+using established metrics. One example is the DevOps Research and Assessment (DORA) metrics (deployment frequency, lead
+time for changes, change failure rate, and time to restore service). They are measured before and after the process is
+introduced and tracked over the whole life of a project.
 
-The risks are rising frontier model prices and vendor lock-in. To mitigate these, we design the harness in a way that it
-supports many CLI agentic tools. This ensures that we do not have vendor lock-in on the tooling level (where it hurts
-the most) and that a pivot to different model providers is possible.
+The risks are rising frontier model prices and vendor lock-in. To mitigate this, we design the harness to work with many
+different CLI agentic tools, so we have no vendor lock-in on the tooling level (where it hurts the most). This design
+also makes a switch to different model providers possible.
 
 ```mermaid
 flowchart TB
@@ -53,19 +53,19 @@ flowchart TB
 
 ## Craft Case
 
-We find that agentic delivery gives us the opportunity to 'do it right'. Many practices that in the past were skipped or
-compromised on (Test-Driven Development anybody?) can now be automated and form naturally with the support of the
-agentic process.
+We find that agentic delivery gives us the opportunity to 'do it right'. In the past, many practices were skipped or
+compromised on (Test-Driven Development anybody?) because they cost human discipline and time. Now, they can be
+automated and form naturally with the support of the agentic process.
 
-They were skipped because they cost human discipline and time. In an agentic process they become convenient: the process
-treats them as first-class citizens and enforces them. Agents also need them more than humans do: tests and
-deterministic checks are what stop plausible but wrong output from getting through. Best practices are therefore no
-longer optional quality work but the way the process controls itself, for example:
+An agentic process makes these practices convenient. The process treats them as a central part of the work and enforces
+them. Agents also need them more than humans do. Tests and deterministic checks stop output that looks right but is
+wrong from getting through. As a result, best practices are no longer optional quality work but how the process controls
+itself. For example:
 
-- acceptance criteria pinned by tests, written before the code
-- a plan that is reviewed before any code is written
-- an independent review of every change
-- documentation, decisions and commit messages kept in one agreed form
+- Tests pin the acceptance criteria and are written before the code.
+- A plan is reviewed before any code is written.
+- Every change gets an independent review.
+- Documentation, decisions, and commit messages are kept in one agreed form.
 
 ```mermaid
 flowchart LR
@@ -87,18 +87,18 @@ flowchart LR
   p4 --> e4
 ```
 
-Because requirements, tests, decisions and commits all live in the repository and point to each other, every change can
-be traced from requirement to commit. This makes the work auditable, eases handover and lowers the dependency on single
-persons.
+Requirements, tests, decisions, and commits all stay in the repository. They all link to each other, so you can trace
+every change from the original requirement to the final commit. This makes work easy to audit, makes it easier to hand
+over tasks, and means the team depends less on single persons.
 
-To measure success from the technical point of view, the DORA metrics (see above) are suited as well, as they also prove
-the technical maturity of the team and its deliverables.
+To measure technical success, the DORA metrics (see above) are suited as well. They also prove the technical maturity of
+the team and its deliverables.
 
-The risks are that agents produce more code than humans can review in a meaningful way and approving without reading
-becomes tempting, with the consequence that the team's knowledge erodes. To mitigate this, work is cut into small items,
-facts are checked by deterministic scripts, and human verification steps are designed so that just accepting is hard:
-control questions that check the change was read, inverse questions where the accepting answer stops the process, and
-tasks that ask for specific feedback instead of a plain approval.
+There are risks. Agents can write more code than humans can review in a meaningful way. It might be tempting to approve
+code without reading it, but this causes the team to lose knowledge. To mitigate this, work is cut into small items,
+deterministic scripts check facts, and human verification steps are designed so that just accepting is hard. Examples
+are control questions that check the change was read, and inverse questions where the accepting answer stops the
+process. Other examples are tasks that ask for specific feedback instead of a plain approval.
 
 ```mermaid
 flowchart TB

@@ -1,7 +1,8 @@
 # Transform and Recover
 
-`Value` chains like `Optional`, plus recovery, because an error is a state you can handle, not an exception in flight.
-One pipeline reads a port from text and handles every state on the way:
+`Value` chains work like `Optional`, but they can treat an error differently from a missing value. This is because an
+error is a state you can manage, not an exception in flight. One pipeline reads a port from text and handles every state
+on the way:
 
 ```java
 static int port(String raw) {
@@ -20,7 +21,7 @@ port("70000");                                 // 80
 
 ## The cause is preserved
 
-`onError` sees the throwable and passes the value on; `recoverWith` derives the replacement from it:
+`onError` sees the throwable and passes the value along. `recoverWith` uses that throwable to create the replacement:
 
 ```java
 Value<Integer> limit = Value.of("many").convertTo(Integer.class);   // ErrorValue
@@ -32,8 +33,9 @@ int effective = limit
 
 ## Fold out of the Value world
 
-`fold` is total by construction and the way out to any result type. The absent handler receives the `Value` itself, so
-it can branch further on `isError()` or `errorMessage()`:
+`fold` is total: it has a handler for a present value and one for an absent value. It is the way out to any result type.
+The handler for an absent value gets the `Value` itself, so you can check `isError()` or `errorMessage()` to decide what
+to do next:
 
 ```java
 String label = Value.uuidOf("not-a-uuid").fold(
@@ -44,9 +46,9 @@ String label = Value.uuidOf("not-a-uuid").fold(
 
 ## Collections out of a mapper
 
-`map` wraps its result through `Value.of`, which refuses a raw `List`, `Set` or `Map` with an
-`IllegalArgumentException`. A mapper that answers a collection goes through `flatMap` over a collection factory, or
-through `fold`:
+`map` wraps its result with `Value.of`. This method refuses a raw `List`, `Set`, or `Map` with an
+`IllegalArgumentException`. If a mapper returns a collection, you must use `flatMap` with a collection factory, or use
+`fold`:
 
 ```java
 Value<String> csv = Value.of("a,b");
@@ -56,17 +58,19 @@ csv.map(s -> List.of(s.split(",")));     // throws IllegalArgumentException: use
 
 ## Choosing
 
-**`map`, `flatMap` or `fold`.** `map` when the function answers a plain result: a `RuntimeException` it throws becomes
-an `ErrorValue`, and a `null` it answers becomes `Value.nullValue()`. `flatMap` when the function answers a `Value` of
-its own, a collection factory included; `flatMap` guards nothing, its mapper owns the result, so it answers an error
-value rather than throwing. `fold` when you leave the `Value` world for any result type, collections included.
+**`map`, `flatMap` or `fold`.** Use `map` when your function returns a plain result. If the function throws a
+`RuntimeException`, it becomes an `ErrorValue`. If it returns `null`, it becomes `Value.nullValue()`. Use `flatMap` when
+your function returns its own `Value`, including one from a collection factory. `flatMap` guards nothing. The function
+you provide owns the result, so it must return an error value instead of throwing an exception. Use `fold` when you want
+to leave the `Value` type and return any other type, including collections.
 
-**`recover` or `orElse`.** `recover(fallback)` replaces an `ErrorValue` or an `UnsupportedValue` and stays a `Value`, so
-the chain continues; every other state passes through. `recoverWith(fn)` does the same with a function of the cause.
-`orElse(other)` unwraps: it answers the payload when present and `other` on any marker, so it ends the chain. In the
-pipeline above, `recover` catches the parse error and `orElse` catches the null and the filtered value.
+**`recover` or `orElse`.** `recover(fallback)` replaces an `ErrorValue` or an `UnsupportedValue` with a new value. It
+stays a `Value`, so the chain continues. Other states pass through unchanged. `recoverWith(fn)` does the same thing, but
+a function creates the replacement from the cause. `orElse(other)` unwraps the value. It returns the payload if it is
+present, or it returns `other` if there is any marker value. This ends the chain. In the pipeline at the top of this
+page, `recover` catches the parse error, and `orElse` catches the `null` and the filtered value.
 
-**`filter`.** A present payload that fails the predicate becomes `undefined()`, not an error: "no acceptable value" is
-not "refused input".
+**`filter`.** If a present payload fails the predicate, it becomes `undefined()`. It does not become an error. This is
+because "no acceptable value" is different from "refused input".
 
-The marker sets these act on are drawn in [Explicit state](explicit-state.md).
+You can see the marker states these methods act on in [Explicit state](explicit-state.md).

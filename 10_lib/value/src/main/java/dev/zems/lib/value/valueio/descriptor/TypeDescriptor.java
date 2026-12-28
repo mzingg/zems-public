@@ -54,8 +54,8 @@ public sealed interface TypeDescriptor<T> permits
   }
 
   /**
-   * Builds a descriptor from a raw class: {@code List} and {@code Set} take one type-arg, {@code Map} and
-   * {@code SortedMap} two, a record binds its type parameters in declaration order and is synthesised, and any other
+   * Builds a descriptor from a raw class. {@code List} and {@code Set} take one type-arg, while {@code Map} and
+   * {@code SortedMap} take two. A record is synthesised and binds its type parameters in declaration order. Any other
    * class resolves through {@link #find(Class)}. A type-arg is a {@link Class} or a {@link TypeDescriptor}. Throws
    * {@link IllegalStateException} when nothing resolves.
    */

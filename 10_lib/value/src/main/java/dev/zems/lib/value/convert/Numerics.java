@@ -52,8 +52,8 @@ final class Numerics {
       if (tooLarge != null) {
         return tooLarge;
       }
-      // setScale would divide by a power of ten as large as the scale; every rounding mode treats any |v| < 0.01
-      // like 0.01 of the same sign, so the stand-in rounds alike at once.
+      // setScale would divide by a power of ten as large as the scale. Every rounding mode treats any |v| < 0.01 like
+      // 0.01 of the same sign, so the stand-in rounds alike at once.
       if ((long) decimal.scale() - decimal.precision() > TINY_SCALE_GAP) {
         decimal = BigDecimal.valueOf(decimal.signum(), 2);
       }
@@ -126,8 +126,8 @@ final class Numerics {
     return ranged(source, decimal.toBigIntegerExact(), targetType);
   }
 
-  // Decides on the digit count before the exponent is expanded, whose cost follows the exponent; long arithmetic,
-  // because precision minus scale overflows an int at the edge of the scale range.
+  // Decides on the digit count before the exponent is expanded, because the cost of expanding follows the exponent. The
+  // arithmetic is long because precision minus scale overflows an int at the edge of the scale range.
   private static <T> Value<T> tooLargeOrNull(Number source, BigDecimal decimal, Class<T> targetType) {
     long wholeDigits = (long) decimal.precision() - decimal.scale();
     if (targetType == BigInteger.class) {

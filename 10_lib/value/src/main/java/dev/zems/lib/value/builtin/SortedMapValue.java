@@ -11,9 +11,9 @@ import java.util.TreeMap;
 /**
  * Immutable {@link SortedMap} wrapper in natural key order, whatever comparator the source carried. Keys must be
  * {@link Comparable}; a key that is not throws {@link ClassCastException} at construction. A non-null
- * {@code valueDescriptor} (typically a {@code TypeDescriptor.oneOf(...)}) pins the value descriptor so a map with mixed
- * value types can be written without an explicit descriptor; when it is {@code null} the descriptor is inferred from
- * the values. Equality is by entries only.
+ * {@code valueDescriptor} (typically a {@code TypeDescriptor.oneOf(...)}) pins the value descriptor. This allows a map
+ * with mixed value types to be written without an explicit descriptor. When it is {@code null}, the descriptor is
+ * inferred from the values. Equality is by entries only.
  */
 public record SortedMapValue<K, V>(
   SortedMap<K, Value<V>> entries,

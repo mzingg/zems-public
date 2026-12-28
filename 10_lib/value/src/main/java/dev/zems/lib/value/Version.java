@@ -5,14 +5,15 @@ import java.util.Objects;
 
 /**
  * A version string parsed under a {@link VersionDialect}, the payload of a
- * {@link dev.zems.lib.value.builtin.VersionValue}.
+ * {@link dev.zems.lib.value.builtin.VersionValue}. Create one with {@link Value#versionOf} or
+ * {@link Value#qualifiedVersionOf}.
  *
  * <p>
  * Equality is the dialect's and never spans dialects: under JPMS {@code 1.0} equals {@code 1.0.0}, under SemVer two
  * versions that differ only in build metadata are unequal. Precedence is a separate question, answered by
  * {@link Versions#comparePrecedence}: SemVer build metadata is equal in precedence though unequal in value.
  * {@link #text()} keeps the text as written; {@link #toString()} is the dialect-qualified form ({@code semver:1.0.0})
- * that {@link #parseQualified} reads back.
+ * that {@code Value.qualifiedVersionOf} reads back.
  */
 public final class Version {
 
@@ -28,13 +29,7 @@ public final class Version {
     this.parsed = parsed;
   }
 
-  /**
-   * Parses {@code text} by the rules of {@code dialect}.
-   *
-   * @throws IllegalArgumentException on a null dialect, null or blank text, or text the dialect does not accept; the
-   *     message names the dialect and the fault
-   */
-  public static Version parse(String text, VersionDialect dialect) {
+  static Version parse(String text, VersionDialect dialect) {
     if (dialect == null) {
       throw new IllegalArgumentException("Version dialect must not be null");
     }
@@ -51,13 +46,7 @@ public final class Version {
     }
   }
 
-  /**
-   * Parses the dialect-qualified form {@code <symbol>:<version>}, such as {@code semver:1.0.0}.
-   *
-   * @throws IllegalArgumentException on null or blank text, a missing or unknown symbol, or a version the named dialect
-   *     does not accept
-   */
-  public static Version parseQualified(String qualified) {
+  static Version parseQualified(String qualified) {
     if (qualified == null || qualified.isBlank()) {
       throw new IllegalArgumentException("Version text must not be null or empty");
     }

@@ -1,7 +1,7 @@
 # Type Names as Data
 
-A type name is a value of its own: the qualified name alone, never a `Class`, and nothing ever resolves it. A name read
-off the wire is exactly as safe as any other string:
+A type name is its own value. It is only the qualified name, never a `Class`. Nothing ever resolves it. A name read off
+the wire is just as safe as any other string:
 
 ```java
 Value<TypeName> type = Value.typeOf(UUID.class);        // extracts "java.util.UUID" and keeps only that
@@ -17,17 +17,18 @@ Value.typeOf("not a name!");                            // ErrorValue — the fa
 
 ## Binding a name to a class
 
-A name binds to a class only through a set of classes the caller holds, handed to
-`Converter.convert(source, BoundTypes.of(base, members...), typeSlot)` at the conversion call site: the structure
-converts to the bound class its type slot names, a name outside the set is refused, and no class is ever loaded because
-data named it. The set is a call-site argument only: no registry, no `ServiceLoader`, no static state.
+A name only connects to a class if the caller provides a specific set of classes. You do this by calling
+`Converter.convert(source, BoundTypes.of(base, members...), typeSlot)` when you convert data. The structure converts to
+the bound class that its type slot names. If a name is not in that set, it is refused. No class is ever loaded because
+data named it. This set is only an argument at the call site. There is no registry, no `ServiceLoader`, and no static
+state.
 
 ## Choosing
 
-**`typeOf(Class)` or `typeOf(String)`.** `typeOf(Class)` when you hold the class and want its name as data, for example
-to write it into a type slot. `typeOf(String)` when the name arrives as text, from the wire or from configuration; a
-malformed name is an `ErrorValue`.
+**`typeOf(Class)` or `typeOf(String)`.** Use `typeOf(Class)` if you already have the class and want to save its name as
+data (for example, to put it in a type slot). Use `typeOf(String)` if the name arrives as text from the wire or from
+configuration. If the name is malformed, it becomes an `ErrorValue`.
 
-**Binding.** Never look a name up yourself. Hand `BoundTypes.of(base, members...)` to the converter where the structure
-is converted, naming exactly the classes that may be chosen; the match is by `Class.getName()`, never by a simple name.
-See [Converting values](converting-values.md) for the converter.
+**Binding.** Do not look up a name yourself. Pass `BoundTypes.of(base, members...)` to the converter when you convert
+the structure. This tells the converter exactly which classes are allowed. The system matches names using
+`Class.getName()`, never the simple name. See [Converting values](converting-values.md) to learn about the converter.

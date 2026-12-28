@@ -6,14 +6,17 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
-import {type DocSource, pageUrl, rawUrl, readSource} from './sources.ts';
+import {type DocSource, pageUrl, rawUrl, readSource} from '@/docs-source/sources';
 
-export class BrokenDocLinkError extends Error {}
+export class BrokenDocLinkError extends Error {
+  override name = 'BrokenDocLinkError';
+}
 
 export type ResolvedLink =
   {kind: 'external' | 'same-page'; url: string} | {kind: 'doc'; target: DocSource; anchor: string | null};
 
-export type HeadingIndex = Map<string, Set<string>>; // sourcePath → github-slugger ids of its headings
+/** sourcePath → github-slugger ids of its headings. */
+export type HeadingIndex = Map<string, Set<string>>;
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -26,8 +29,8 @@ export function titleHeading(tree: Root): Heading | undefined {
   return tree.children.find((node): node is Heading => node.type === 'heading' && node.depth === 1);
 }
 
-// The title heading is left out because the rendered body does not hold it: rehype-slug never sees its text, so a
-// later heading with the same text gets the unsuffixed id on the page and must get it here too.
+// The title heading is left out because the rendered body does not hold it. As rehype-slug never sees its text, a later
+// heading with the same text gets the unsuffixed id on the page and must get it here too.
 function headingIds(markdown: string): Set<string> {
   const tree = parseMarkdown(markdown);
   const title = titleHeading(tree);

@@ -1,8 +1,8 @@
 # Versions
 
-A version carries its dialect — SemVer 2.0.0, JDK version strings (`Runtime.Version`) or JPMS module versions
-(`ModuleDescriptor.Version`) — and parses, orders and compares by that dialect's rules. Precedence is its own question,
-separate from equality, and two dialects never compare:
+A version carries its dialect: SemVer 2.0.0, JDK version strings (`Runtime.Version`), or JPMS module versions
+(`ModuleDescriptor.Version`). It uses the rules of that dialect to parse, sort, and compare versions. Precedence is a
+separate question from equality. Two different dialects never compare:
 
 ```java
 Value<Version> need = Value.versionOf("1.0.0", VersionDialect.SEMVER);
@@ -24,17 +24,17 @@ Value.qualifiedVersionOf("semver:1.4.0-rc.1+build.7").equals(have);   // true �
 
 ## Choosing
 
-**Which dialect.** `SEMVER` for anything you publish and compare by SemVer 2.0.0 rules: pre-releases sort before their
-release, build metadata is ignored. `JDK` for `java.version`-shaped strings, where the JDK's own `Runtime.Version` rules
-hold. `MODULE` for JPMS module versions, where `1.4` equals `1.4.0`. The dialect set is closed: a bare string names no
-dialect, so there is no `versionOf(String)` without one.
+**Which dialect.** Use `SEMVER` for anything you publish and compare using SemVer 2.0.0 rules. In this mode, a
+pre-release sorts before its release, and build metadata is ignored. Use `JDK` for `java.version`-shaped strings, where
+the JDK's own `Runtime.Version` rules hold. Use `MODULE` for JPMS module versions, where `1.4` is the same as `1.4.0`.
+The set of dialects is closed. A plain string does not name a dialect, so there is no `versionOf(String)` without one.
 
-**`equals` or `Versions.atLeast`.** `equals` asks whether two versions are the same version under their dialect.
-`Versions.atLeast(have, need)` and `Versions.comparePrecedence(left, right)` ask how they order, and answer a `Value`:
-`Value.of(true)` or `Value.of(false)`, or an `UnsupportedValue` when the dialects differ, because that question has no
-answer, not a wrong one.
+**`equals` or `Versions.atLeast`.** `equals` checks if two versions are the same under their dialect.
+`Versions.atLeast(have, need)` and `Versions.comparePrecedence(left, right)` check their order. They return a `Value`:
+`Value.of(true)`, `Value.of(false)`, or an `UnsupportedValue` if the dialects are different. An `UnsupportedValue` means
+the question has no answer, not a wrong one.
 
-**Qualified or bare text.** The qualified form `semver:1.4.0` is `Version.toString()`, the wire form, and what
-`Value.qualifiedVersionOf(String)` parses back; use it wherever the text must carry its own dialect. The bare text
-`1.4.0` is what `convertTo(String.class)` renders and what `versionOf(text, dialect)` reads, for places where the
-dialect is known from context.
+**Qualified or bare text.** The qualified form `semver:1.4.0` is the result of `Version.toString()`. This is the wire
+form and is what `Value.qualifiedVersionOf(String)` parses. Use this when the text must carry its own dialect. Bare text
+like `1.4.0` is what `convertTo(String.class)` produces and what `versionOf(text, dialect)` reads. Use this when you
+already know the dialect from the context.

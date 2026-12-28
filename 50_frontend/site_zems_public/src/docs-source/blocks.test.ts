@@ -1,9 +1,10 @@
-/** @jest-environment node */
+// @vitest-environment node
 import rehypeStringify from 'rehype-stringify';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import {unified} from 'unified';
-import {expandBlocks, parseJourney, parseStage} from '@/docs-source/blocks';
+import {describe, expect, it} from 'vitest';
+import {expandBlocks, expandDetails, parseJourney, parseStage} from '@/docs-source/blocks';
 
 const WHERE = 'docs/page.md';
 
@@ -11,6 +12,7 @@ function toHtml(markdown: string): string {
   const processor = unified().use(remarkParse).use(remarkRehype).use(rehypeStringify);
   const tree = processor.parse(markdown);
   expandBlocks(tree, WHERE);
+  expandDetails(tree, WHERE);
   return processor.stringify(processor.runSync(tree));
 }
 
@@ -64,7 +66,7 @@ describe('parseJourney', () => {
     ['Idea\n-- Gate | a\nBacklog\n', 'a gate line is "-- gate | checks | human decision", not'],
     ['Idea\n-- Gate | a | b\n', 'a gates block starts and ends with a state and holds at least one gate'],
     ['Idea\n', 'a gates block starts and ends with a state and holds at least one gate'],
-  ])('rejects %p', (text, message) => {
+  ])('rejects %j', (text, message) => {
     expect(() => parseJourney(text, WHERE)).toThrow(`${WHERE}: ${message}`);
   });
 });
@@ -103,5 +105,28 @@ describe('expandBlocks', () => {
     const html = toHtml('```stage\nPurpose: a\n```\n\n```stage\nPurpose: b\n```\n');
 
     expect(html.match(/<dl class="stage">/g)).toHaveLength(2);
+  });
+});
+
+describe('expandDetails', () => {
+  const details = (summary: string, content: string) =>
+    `<details>\n<summary>${summary}</summary>\n\n${content}\n\n</details>\n`;
+
+  it('turns a details block into a closed disclosure that holds its markdown', () => {
+    expect(toHtml(`Before.\n\n${details('Example', 'Use \`it\`.')}\nAfter.\n`)).toBe(
+      '<p>Before.</p>\n<details class="disclosure"><summary>Example</summary><p>Use <code>it</code>.</p></details>\n<p>After.</p>'
+    );
+  });
+
+  it('expands two blocks in one document', () => {
+    const html = toHtml(`${details('One', 'a')}\n${details('Two', 'b')}`);
+
+    expect(html.match(/<details class="disclosure">/g)).toHaveLength(2);
+  });
+
+  it('rejects a block without its closing line', () => {
+    expect(() => toHtml('<details>\n<summary>Example</summary>\n\ntext\n')).toThrow(
+      `${WHERE}: the details block 'Example' has no </details> line of its own`
+    );
   });
 });

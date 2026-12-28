@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Modules in src/docs-source/ import each other relatively with `.ts` extensions and no `@/` alias: Node runs them
-// unbundled (type stripping) in scripts/write-raw-docs.ts and reads no tsconfig paths.
-
 export const SITE = 'https://zems.dev';
 export const SITE_NAME = 'ZEMS';
 
@@ -12,13 +9,19 @@ const LIBRARIES_DIR = '10_lib';
 const DOCS_DIR = 'docs';
 
 export type DocSource = {
-  sourcePath: string; // repo-relative, posix: 'README.md', 'docs/setup.md', '10_lib/value/docs/setup.md'
-  slug: string; // '' (landing), 'setup', 'value', 'value/docs', 'value/docs/setup', 'essay', 'essay/first'
-  library: string | null; // 'value', or null for suite and section pages
-  section: string | null; // 'essay' for the pages of docs/essay/, or null for suite and library pages
+  /** Repo-relative, posix: 'README.md', 'docs/setup.md', '10_lib/value/docs/setup.md'. */
+  sourcePath: string;
+  /** '' (landing), 'setup', 'value', 'value/docs', 'value/docs/setup', 'essay', 'essay/first'. */
+  slug: string;
+  /** 'value', or null for suite and section pages. */
+  library: string | null;
+  /** 'essay' for the pages of docs/essay/, or null for suite and library pages. */
+  section: string | null;
 };
 
-// The module directory is the working directory of `next build`, jest and the twin script alike.
+/** The landing page's content: a source without a page, so never collected. */
+export const HOME_SOURCE: DocSource = {sourcePath: 'docs/home.md', slug: 'home', library: null, section: null};
+
 export function repoRoot(): string {
   return path.resolve(process.cwd(), '..', '..');
 }
@@ -69,6 +72,7 @@ export function collectSources(root: string): DocSource[] {
   const sources: DocSource[] = [];
   if (exists(root, 'README.md')) sources.push({sourcePath: 'README.md', slug: '', library: null, section: null});
   for (const name of markdownFiles(root, DOCS_DIR)) {
+    if (`${DOCS_DIR}/${name}` === HOME_SOURCE.sourcePath) continue;
     sources.push({sourcePath: `${DOCS_DIR}/${name}`, slug: pageName(name), library: null, section: null});
   }
   for (const section of subdirectories(root, DOCS_DIR)) {

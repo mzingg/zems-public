@@ -69,13 +69,17 @@ final class UnitCatalogue {
     physical("Gy", ENERGY.with(MASS, -1), ALL_DECIMAL),
     physical("Sv", ENERGY.with(MASS, -1), ALL_DECIMAL),
     physical("kat", Dimension.of(AMOUNT_OF_SUBSTANCE).with(TIME, -1), ALL_DECIMAL),
-    physical("min", Dimension.of(TIME), NONE),
-    physical("h", Dimension.of(TIME), NONE),
-    physical("d", Dimension.of(TIME), NONE),
-    physical("L", LEN.pow(3), ALL_DECIMAL),
-    physical("t", Dimension.of(MASS), DECIMAL_MULTIPLES_FROM_KILO),
+    physical("min", Dimension.of(TIME), NONE).multipleOf(ExactFactor.of(60), "s", 1),
+    physical("h", Dimension.of(TIME), NONE).multipleOf(ExactFactor.of(3_600), "s", 1),
+    physical("d", Dimension.of(TIME), NONE).multipleOf(ExactFactor.of(86_400), "s", 1),
+    physical("L", LEN.pow(3), ALL_DECIMAL).multipleOf(ExactFactor.of(1_000).pow(-1), "m", 3),
+    physical("t", Dimension.of(MASS), DECIMAL_MULTIPLES_FROM_KILO).multipleOf(ExactFactor.of(1_000_000), "g", 1),
     UnitAtom.of("bit", Dimension.of(INFORMATION), DIGITAL_INFORMATION, DECIMAL_MULTIPLES_FROM_KILO_AND_BINARY),
-    UnitAtom.of("B", Dimension.of(INFORMATION), DIGITAL_INFORMATION, DECIMAL_MULTIPLES_FROM_KILO_AND_BINARY)
+    UnitAtom.of("B", Dimension.of(INFORMATION), DIGITAL_INFORMATION, DECIMAL_MULTIPLES_FROM_KILO_AND_BINARY).multipleOf(
+      ExactFactor.of(8),
+      "bit",
+      1
+    )
   );
 
   private static final Map<String, UnitAtom> BY_SYMBOL = buildTable();

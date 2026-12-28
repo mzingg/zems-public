@@ -10,7 +10,7 @@ import java.util.concurrent.Executor;
 /**
  * Producer/consumer bridge between a {@link BlockingQueue} and a thread-confined {@link AbstractStateWriter} or
  * {@link AbstractStateReader}. Readers and writers hold unguarded mutable state, so exactly one thread (the I/O thread
- * scheduled on the supplied {@link Executor}) may touch them; these helpers keep that contract while another thread
+ * scheduled on the supplied {@link Executor}) may touch them. These helpers keep that contract while another thread
  * produces or consumes the values.
  */
 public final class StreamPipeline {
@@ -18,8 +18,8 @@ public final class StreamPipeline {
   private StreamPipeline() {}
 
   /**
-   * Drains the queue into the writer on one I/O thread until {@code poisonPill} is taken from it; the writer is closed
-   * on return and the future completes exceptionally on a writer or queue failure.
+   * Drains the queue into the writer on one I/O thread until {@code poisonPill} is taken from it. The writer is closed
+   * on return, and the future completes exceptionally on a writer or queue failure.
    *
    * @param poisonPill matched by reference identity, so the instance passed here must be the one enqueued
    */
@@ -56,7 +56,7 @@ public final class StreamPipeline {
 
   /**
    * Pumps the reader's records onto the queue on one I/O thread, honouring back-pressure through
-   * {@link BlockingQueue#put}; the future completes with the record count at EOF, the reader is closed on return.
+   * {@link BlockingQueue#put}. The future completes with the record count at EOF, and the reader is closed on return.
    *
    * @param endSentinel put on the queue once at EOF, or {@code null} for no end signal
    */

@@ -36,9 +36,9 @@ public final class Json {
   }
 
   /**
-   * Prints the value as indented JSON: one member or element per line, each line prefixed by the indent once per
-   * nesting level, {@code ": "} after a member name; empty objects and arrays stay {@code {}} and {@code []}, and there
-   * is no trailing line break.
+   * Prints the value as indented JSON. It prints one member or element per line, with each line prefixed by the indent
+   * once per nesting level and {@code ": "} after a member name. Empty objects and arrays stay {@code {}} and
+   * {@code []}, and there is no trailing line break.
    *
    * @throws NullPointerException if the value or the indent is null
    * @throws IllegalArgumentException if the indent holds anything but spaces, tabs, line feeds and carriage returns

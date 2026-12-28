@@ -1,5 +1,6 @@
-/** @jest-environment node */
+// @vitest-environment node
 import path from 'node:path';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {
   collectSources,
   type DocSource,
@@ -39,8 +40,18 @@ describe('sources', () => {
         {sourcePath: '10_lib/alpha/docs/diagram.md', slug: 'alpha/docs/diagram', library: 'alpha', section: null},
         {sourcePath: '10_lib/alpha/docs/setup.md', slug: 'alpha/docs/setup', library: 'alpha', section: null},
         {sourcePath: '10_lib/alpha/docs/unlinked.md', slug: 'alpha/docs/unlinked', library: 'alpha', section: null},
+        ...['direction', 'getting-started', 'testing', 'unique-capabilities'].map((name) => ({
+          sourcePath: `10_lib/alpha/docs/${name}.md`,
+          slug: `alpha/docs/${name}`,
+          library: 'alpha',
+          section: null,
+        })),
       ].sort(byPath)
     );
+  });
+
+  it('never collects the home source as a page', () => {
+    expect(collectSources(repo.root).map((source) => source.sourcePath)).not.toContain('docs/home.md');
   });
 
   it('never collects an unmarked library or an internal CLAUDE.md', () => {
@@ -55,13 +66,13 @@ describe('sources', () => {
     repo.write('10_lib/aardvark/pom.xml', MARKED_POM);
     repo.write('10_lib/aardvark/README.md', '# ZEMS Aardvark\n\nFirst by name.\n');
 
-    expect(publishedLibraries(repo.root)).toEqual(['aardvark', 'alpha', 'beta']);
+    expect(publishedLibraries(repo.root)).toEqual(['aardvark', 'alpha', 'alpha_test_support', 'beta']);
   });
 
   it('ignores a library directory without a POM', () => {
     repo.write('10_lib/loose/README.md', '# Loose\n\nNo POM.\n');
 
-    expect(publishedLibraries(repo.root)).toEqual(['alpha']);
+    expect(publishedLibraries(repo.root)).toEqual(['alpha', 'alpha_test_support']);
   });
 
   it('collects a library that becomes marked with no other change', () => {
@@ -120,7 +131,7 @@ describe('sources', () => {
     ['value/docs', '/value/docs'],
     ['value/docs/setup', '/value/docs/setup'],
     ['essay/first', '/essay/first'],
-  ])('maps slug %p to page URL %p', (slug, url) => {
+  ])('maps slug %j to page URL %j', (slug, url) => {
     expect(pageUrl(slug)).toBe(url);
   });
 
@@ -130,7 +141,7 @@ describe('sources', () => {
     ['value', '/value.md'],
     ['value/docs', '/value/docs.md'],
     ['value/docs/setup', '/value/docs/setup.md'],
-  ])('maps slug %p to raw twin URL %p', (slug, url) => {
+  ])('maps slug %j to raw twin URL %j', (slug, url) => {
     expect(rawUrl(slug)).toBe(url);
   });
 });

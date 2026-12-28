@@ -7,8 +7,8 @@ import java.util.Objects;
 
 /**
  * Immutable {@link List} wrapper. A non-null {@code elementType} (typically a {@code TypeDescriptor.oneOf(...)}) pins
- * the element descriptor so a list with mixed element types can be written without an explicit descriptor; when it is
- * {@code null} the descriptor is inferred from the elements. Equality is by elements only.
+ * the element descriptor. This allows a list with mixed element types to be written without an explicit descriptor.
+ * When it is {@code null}, the descriptor is inferred from the elements. Equality is by elements only.
  */
 public record ListValue<E>(
   List<Value<E>> elements,

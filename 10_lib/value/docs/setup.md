@@ -1,6 +1,6 @@
 # Setup
 
-The library runs on JDK 25 or newer and has no runtime dependencies.
+This library needs JDK 25 or a newer version. It has no runtime dependencies.
 
 Add the dependency:
 
@@ -8,34 +8,36 @@ Add the dependency:
 <dependency>
   <groupId>dev.zems.lib</groupId>
   <artifactId>value</artifactId>
-  <version>0.0.16</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
-In a named module, require it:
+If you use a named module, require the library:
 
 ```java
 requires dev.zems.lib.value;
 ```
 
-For tests, add the test-support module; it brings AssertJ:
+Add the test-support module for testing. It brings AssertJ:
 
 ```xml
 <dependency>
   <groupId>dev.zems.lib</groupId>
   <artifactId>value_test_support</artifactId>
-  <version>0.0.16</version>
+  <version>0.1.0</version>
   <scope>test</scope>
 </dependency>
 ```
 
-In a named test module, require it:
+In a named test module, require the test-support module:
 
 ```java
 requires dev.zems.lib.value.junit;
 ```
 
-It holds the test helpers (`ValueAssertions`, `RoundTripFormatHarness`), which
-[Testing with ValueAssertions](testing.md) shows.
+This module has the test tools (`ValueAssertions`, `RoundTripFormatHarness`). You can learn how to use them in
+[Testing with ValueAssertions](testing.md).
 
-Continue with [Getting started](getting-started.md).
+Before you update to a newer version, read the [release notes](https://github.com/mzingg/zems-public/releases).
+
+Go to [Getting started](getting-started.md) to begin.

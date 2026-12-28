@@ -58,6 +58,10 @@ public enum Prefix {
     return symbol;
   }
 
+  ExactFactor factor() {
+    return ExactFactor.of(radix).pow(exponent);
+  }
+
   boolean isBinary() {
     return radix != DECIMAL;
   }

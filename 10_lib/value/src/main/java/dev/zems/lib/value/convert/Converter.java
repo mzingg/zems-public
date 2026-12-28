@@ -47,11 +47,11 @@ public final class Converter {
   }
 
   /**
-   * The shared converter carrying the library's lossless conversions: every builtin with a canonical string form parses
+   * The shared converter carries the library's lossless conversions. Every builtin with a canonical string form parses
    * from and renders to a string, and numbers convert between the eight numeric types where the value survives
    * unchanged. A lossy request (a fraction into an integral type, a count into an instant) is refused. A JSON number
-   * converts to {@code Integer}, {@code Long}, {@code BigInteger}, {@code BigDecimal} and {@code Double} on its text,
-   * and a {@code BigInteger} result is capped at 1 000 digits, or at the digits written when there are more.
+   * converts to {@code Integer}, {@code Long}, {@code BigInteger}, {@code BigDecimal} and {@code Double} based on its
+   * text. A {@code BigInteger} result is capped at 1 000 digits, or at the digits written when there are more.
    */
   public static Converter standard() {
     return STANDARD;
@@ -79,12 +79,12 @@ public final class Converter {
   }
 
   /**
-   * Converts {@code source} to {@code target}. State markers pass through re-typed (an error and an unsupported
-   * marker each keep their reason under the new expected type). Otherwise the conversion registered for the payload
-   * class or its nearest superclass runs, for a JSON engine value the one registered for its kind interface; failing
-   * that, a payload the target already accepts is returned as it stands, and a JSON string or boolean converts as its
+   * Converts {@code source} to {@code target}. State markers pass through re-typed (an error and an unsupported marker
+   * each keep their reason under the new expected type). Otherwise, the conversion registered for the payload class or
+   * its nearest superclass runs; for a JSON engine value, it is the one registered for its kind interface. If there is
+   * none, a payload the target already accepts is returned as it stands, and a JSON string or boolean converts as its
    * {@code String} or {@code Boolean} does. Failing that, a record converts into a structure type that declares a
-   * {@code public static final SLOTS} {@link SlotShape}, and such a structure converts into a record, each component
+   * {@code public static final SLOTS} {@link SlotShape}. Such a structure converts into a record, with each component
    * filled by name from the same-named slot through this converter. A type pair no conversion covers answers an
    * unsupported value.
    *
@@ -126,11 +126,11 @@ public final class Converter {
 
   /**
    * Converts the structure {@code source} to the bound class its {@code typeSlot} names. The slot is read as a
-   * {@code TypeName} through this converter, so a type value and a string in qualified-name form both serve; the name
+   * {@code TypeName} through this converter, so a type value and a string in qualified-name form both serve. The name
    * matches a bound class by {@link Class#getName()} only. The matched class then converts exactly as
    * {@link #convert(Value, Class)} converts it. State markers pass through re-typed to the base type. A payload with no
-   * {@code SLOTS} shape answers an unsupported value; a missing type slot, a slot holding no type name, or a name outside
-   * {@code types} answers an error value.
+   * {@code SLOTS} shape answers an unsupported value; a missing type slot, a slot holding no type name, or a name
+   * outside {@code types} answers an error value.
    *
    * @throws IllegalArgumentException if {@code source} or {@code types} is {@code null}, or {@code typeSlot} is
    *     {@code null} or blank

@@ -1,15 +1,16 @@
 # The Life of a Work Item
 
-The process follows one work item from an idea to a feature that users see. It moves through the states the tracker
-saves; the [gates](checks-and-gates.md#gates) between them decide when it may move on. The deliver run is the one place
-where several steps happen without a saved state in between: from the plan to the commit, the work exists only in the
-run and the working tree, and the Plan Gate is a checkpoint inside it, so what the plan decided reaches the repository
-through the run's commits. A work item ends at "delivered" once its change is committed. A partial delivery is committed
-the same way and goes all the way to production; "partial" only says that the item cannot be closed yet, and a new run
-takes the rest. An idea that is not worth building moves from the backlog to "rejected" without passing a gate.
+This process shows how a work item goes from an idea to a feature for users. It moves through the states that the
+tracker saves. The [gates](checks-and-gates.md#gates) decide when it can move to the next state. The deliver run is the
+one place where several steps happen without a saved state in between. From the plan to the commit, the work only exists
+in the run and the working tree. The Plan Gate is a checkpoint inside this run. This ensures the plan's decisions reach
+the repository through the run's commits. A work item is "delivered" once its change is committed. A "partial delivery"
+is also committed and goes all the way to production. "Partial" means only that the item cannot be closed yet, and a new
+run will handle the rest. If an idea is not worth building, it moves from the backlog to "rejected" without passing a
+gate.
 
-The whole machine, with the side paths and the Plan Gate inside the deliver run; the thick blue arrows are the gates,
-every other transition passes none:
+This diagram shows the whole system, the side paths, and the Plan Gate inside the deliver run. The thick blue arrows are
+gates. All other moves do not pass a gate:
 
 ```mermaid
 flowchart TB
@@ -33,8 +34,8 @@ flowchart TB
   linkStyle 0,1,5,9,10,11,12,13 stroke:#2563eb,stroke-width:3px
 ```
 
-Follow one work item along its main path. Each step names the gate it passes, with the checks that must be green and the
-human decision that must be made:
+Follow one work item on its main path. Each step shows the gate it passes. It also shows the checks that must be green
+and the human decision needed:
 
 ```gates
 Idea
@@ -54,10 +55,10 @@ In production
 Released to users
 ```
 
-Every stage below is described in the same form: its purpose, when it starts, who is involved (the
-[personas](building-blocks.md#personas), [agents](building-blocks.md#agents) and [skills](building-blocks.md#skills)),
-the steps in order, what it leaves in the project memory or the environments, the gate that ends it, what the human does
-and how that is made hard to just accept, and where a failure or a change sends the work.
+Every stage below uses the same format. It names the goal, when the stage starts, and who is involved (the
+[personas](building-blocks.md#personas), [agents](building-blocks.md#agents) and [skills](building-blocks.md#skills)).
+Then it lists the steps in order, what the stage saves in project memory or environments, and the gate that ends it. The
+last lines say what the human does, how it is made hard to just accept, and where the work goes if it fails or changes.
 
 ## Capture
 
@@ -97,7 +98,7 @@ Starts when: the Engineer picks an item from the backlog, or brings a new idea
 Who: Engineer, Product Owner; Specify Issue skill
 Steps:
 1. Engineer and agent hold a design dialogue: assessments, alternatives, the "do nothing" option
-2. The skill writes one or more work items, or a story, with acceptance criteria, effort, dependencies and, where users would see the change, the flag it ships behind; every edit is visible to the Engineer
+2. The skill writes one or more work items, or a story, with acceptance criteria, effort, dependencies and, where users would see the change, the flag it ships behind. Every edit is visible to the Engineer
 3. The work item linter and the schema validation run
 4. The Product Owner accepts the work items
 Produces: open work items, each acceptance criterion with an ID that a test will pin
@@ -108,9 +109,9 @@ Way back: an idea that is not worth building is rejected or stays in the backlog
 
 ## Deliver
 
-One deliver run takes one open work item to a commit. The Delivery Lead Agent runs it with the Deliver Issue skill and
-hands every other agent pointers to the work item and the plan, never its own summary. The run has four steps, each
-ending at a human touchpoint, and a page of its own: [The Deliver Run](deliver-run.md).
+One deliver run turns one open work item into a commit. The Delivery Lead Agent runs it using the Deliver Issue skill.
+This agent gives every other agent pointers to the work item and the plan, but never its own summary. The run has four
+steps. Each step ends at a human touchpoint. The run has its own page: [The Deliver Run](deliver-run.md).
 
 ## Integrate
 

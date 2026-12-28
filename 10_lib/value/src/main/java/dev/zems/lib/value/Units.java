@@ -3,10 +3,10 @@ package dev.zems.lib.value;
 import java.util.Currency;
 
 /**
- * The catalogue units: the SI base units (with the gram, which carries the kilogram's prefixes), the 22 SI named derived
- * units, the non-SI units minute, hour, day, litre and tonne, bit and byte, and every currency of the running JDK.
- * Prefixed units come from {@link Unit#withPrefix}, compound units from {@link Unit#multiply}, {@link Unit#divide} and
- * {@link Unit#pow}.
+ * The catalogue units: the SI base units (with the gram, which carries the kilogram's prefixes) and the 22 SI named
+ * derived units. The non-SI units minute, hour, day, litre and tonne, bit and byte, and every currency of the running
+ * JDK complete the catalogue. Prefixed units come from {@link Unit#withPrefix}, compound units from
+ * {@link Unit#multiply}, {@link Unit#divide} and {@link Unit#pow}.
  */
 public final class Units {
 

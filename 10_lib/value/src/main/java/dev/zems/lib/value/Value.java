@@ -486,7 +486,7 @@ public sealed interface Value<T>
 
   /**
    * Parses a BCP 47 language tag as {@link Locale#forLanguageTag(String)} does, which keeps the well-formed start of a
-   * malformed tag ({@code xx-!!} reads as {@code xx}); a tag with no well-formed language, such as {@code en_US},
+   * malformed tag ({@code xx-!!} reads as {@code xx}). A tag with no well-formed language, such as {@code en_US},
    * answers an {@link ErrorValue}.
    */
   static Value<Locale> localeOf(String tag) {
@@ -544,7 +544,7 @@ public sealed interface Value<T>
 
   /**
    * Parses {@code text} as the built-in type named by the short {@code symbol} ({@code "bigint"}, {@code "instant"},
-   * {@code "ip"}, ...). Never throws: an unknown symbol or unparseable text answers an {@link ErrorValue}, as does a
+   * {@code "ip"}, ...). Never throws: an unknown symbol or unparseable text answers an {@link ErrorValue}. So does a
    * number outside the target's range, a fraction for an integer target, or a {@code bigint} whose exponent takes it
    * past 1 000 digits.
    */
@@ -795,21 +795,21 @@ public sealed interface Value<T>
   }
 
   /**
-   * Answers a navigator over this value. A JSON document steps through its members and elements; every other value
-   * answers one whose exit is the value itself and whose steps answer an {@link UnsupportedValue}, while a state
-   * marker passes every step unchanged.
+   * Answers a navigator over this value. A JSON document steps through its members and elements. Every other value
+   * answers one whose exit is the value itself and whose steps answer an {@link UnsupportedValue}, while a state marker
+   * passes every step unchanged.
    */
   default Navigator navigate() {
     return new IdentityNavigator(this);
   }
 
   /**
-   * Converts this value to {@code target} through {@link Converter#standard()}. Beside the scalar conversions, a
-   * record converts into a structure type that declares a {@code public static final SLOTS} {@link SlotShape}, and
-   * such a structure converts into a record, each component filled from the same-named slot. A type pair no standard
-   * conversion covers, or a record component structural conversion cannot carry, answers an {@link UnsupportedValue};
-   * a payload this conversion refuses, because it would lose content or a slot is missing or cannot fill its
-   * component, answers an {@link ErrorValue}. Both name source type, target type and reason.
+   * Converts this value to {@code target} through {@link Converter#standard()}. Besides the scalar conversions, a
+   * record converts into a structure type that declares a {@code public static final SLOTS} {@link SlotShape}. Such a
+   * structure converts into a record, with each component filled from the same-named slot. A type pair no standard
+   * conversion covers, or a record component structural conversion cannot carry, answers an {@link UnsupportedValue}. A
+   * payload this conversion refuses, because it would lose content or a slot is missing or cannot fill its component,
+   * answers an {@link ErrorValue}. Both name source type, target type and reason.
    *
    * @throws IllegalArgumentException if {@code target} is {@code null}
    */
@@ -818,9 +818,25 @@ public sealed interface Value<T>
   }
 
   /**
-   * The {@link TypeDescriptor} of this value's payload, or {@code null} when none can be inferred: a state marker, a
-   * {@link BoxedValue} of a class with no discoverable descriptor, an empty collection, or a collection with mixed
-   * element types. A {@code null} means a write needs an explicit descriptor.
+   * Whether this value and {@code other} mean the same, even if they are written differently: {@code 5 kg} and
+   * {@code 5000 g}, {@code 42} and {@code 42L}, {@code 1.0} and {@code 1.00}, or one moment in two time zones. The
+   * comparison is exact and never rounds. Lists compare element by element, every other pair answers
+   * {@link Object#equals}, that of a wrapped object included, and a {@code null} answers {@code false}. This method
+   * fails where {@code equals} fails. This happens with a wrapped object whose {@code equals} is one-sided or throws,
+   * or a map or set that holds values nested so deep that it overflows the stack.
+   *
+   * <p>
+   * {@code Map} and {@code Set} use {@code equals}, so equivalent values are different keys. Bring keys into one form,
+   * such as one unit, before storing them.
+   */
+  default boolean isEquivalentTo(Value<?> other) {
+    return other != null && Equivalence.isEquivalent(this, other);
+  }
+
+  /**
+   * The {@link TypeDescriptor} of this value's payload, or {@code null} when none can be inferred. None can be inferred
+   * for a state marker, a {@link BoxedValue} of a class with no discoverable descriptor, an empty collection, or a
+   * collection with mixed element types. A {@code null} means a write needs an explicit descriptor.
    */
   TypeDescriptor<T> valueType();
 

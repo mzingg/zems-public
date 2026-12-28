@@ -1,8 +1,10 @@
 package dev.zems.lib.value;
 
+import dev.zems.lib.value.UnitAtom.BaseMultiple;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +28,8 @@ public final class Unit {
   }
 
   record Factor(UnitAtom atom, int exponent) {}
+
+  record Resolved(ExactFactor factor, Map<String, Long> exponents) {}
 
   static Unit of(UnitAtom atom) {
     return new Unit(List.of(new Factor(atom, 1)));
@@ -78,9 +82,9 @@ public final class Unit {
   /**
    * This unit with {@code prefix}, such as {@code Units.METRE.withPrefix(Prefix.KILO)} for {@code km}.
    *
-   * @throws IllegalArgumentException if {@code prefix} is null, this is not a single unprefixed unit with exponent 1, or
-   *     the unit does not take {@code prefix} (minute, hour, day and currencies take none; tonne, bit and byte take only
-   *     the multiples from kilo up, bit and byte also the binary prefixes)
+   * @throws IllegalArgumentException if {@code prefix} is null, this is not a single unprefixed unit with exponent 1,
+   *     or the unit does not take {@code prefix}. Minute, hour, day and currencies take none. Tonne, bit and byte take
+   *     only the multiples from kilo up, while bit and byte also take the binary prefixes.
    */
   public Unit withPrefix(Prefix prefix) {
     if (prefix == null) {
@@ -106,6 +110,18 @@ public final class Unit {
       systems.add(factor.atom().system());
     }
     return Collections.unmodifiableSet(systems);
+  }
+
+  Resolved resolved() {
+    ExactFactor factor = ExactFactor.ONE;
+    var exponents = new HashMap<String, Long>();
+    for (Factor part : factors) {
+      BaseMultiple base = part.atom().base();
+      factor = factor.times(base.factor().pow(part.exponent()));
+      exponents.merge(base.symbol(), (long) base.exponent() * part.exponent(), Long::sum);
+    }
+    exponents.values().removeIf(sum -> sum == 0);
+    return new Resolved(factor, exponents);
   }
 
   Dimension dimension() {

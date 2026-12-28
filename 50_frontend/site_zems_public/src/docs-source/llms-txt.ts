@@ -1,5 +1,5 @@
-import type {NavGroup} from './navigation.ts';
-import {rawUrl, SITE_NAME} from './sources.ts';
+import type {NavGroup} from '@/docs-source/navigation';
+import {rawUrl, SITE_NAME} from '@/docs-source/sources';
 
 /** The llms.txt index (https://llmstxt.org): every navigation page as its raw markdown twin, external items left out. */
 export function llmsTxt(site: string, groups: NavGroup[], summary: string): string {

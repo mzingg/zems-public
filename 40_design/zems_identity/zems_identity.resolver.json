@@ -1,0 +1,21 @@
+{
+  "version": "2025.10",
+  "name": "zems-identity",
+  "description": "ZEMS visual identity. Resolve with input { \"scheme\": \"light\" | \"dark\" }; defaults to light.",
+  "sets": {
+    "base": {
+      "sources": [{"$ref": "tokens/base.json"}]
+    }
+  },
+  "modifiers": {
+    "scheme": {
+      "description": "Colour scheme",
+      "contexts": {
+        "light": [{"$ref": "tokens/scheme.light.json"}],
+        "dark": [{"$ref": "tokens/scheme.dark.json"}]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [{"$ref": "#/sets/base"}, {"$ref": "#/modifiers/scheme"}]
+}

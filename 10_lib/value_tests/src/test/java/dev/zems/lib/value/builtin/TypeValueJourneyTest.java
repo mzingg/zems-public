@@ -115,7 +115,7 @@ class TypeValueJourneyTest {
     Value<TypeName> ghost = Value.typeOf("com.example.absent.NoSuchThing");
     assertThat(ghost.asTypeName()).hasValue("com.example.absent.NoSuchThing");
 
-    // The class literal loads and links ProbedType but does not run its static initialiser (JLS 12.4.1); a
+    // The class literal loads and links ProbedType but does not run its static initialiser (JLS 12.4.1). A
     // Class.forName(name) would, and would trip the probe before the round trip is even tested.
     Value<TypeName> probed = Value.typeOf(TypeNameProbe.ProbedType.class.getName());
     assertThat(probed.asTypeName()).hasValue("dev.zems.lib.value.builtin.TypeNameProbe$ProbedType");

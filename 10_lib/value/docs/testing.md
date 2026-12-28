@@ -1,10 +1,11 @@
 # Testing with ValueAssertions
 
-The fluent AssertJ assertions for `Value` live in `dev.zems.lib.value.junit`, in the test-support module
-`value_test_support`. Add it to your test scope as [Setup](setup.md) shows; it brings AssertJ with it.
+You can use the fluent AssertJ assertions for `Value` in the `dev.zems.lib.value.junit` package. This is in the
+`value_test_support` module. Add this module to your test scope as shown in [Setup](setup.md). It brings AssertJ with
+it.
 
-`ValueAssertions` extends AssertJ's `Assertions`, so one static import gives you the `Value`-aware `assertThat` overload
-next to all the standard ones:
+`ValueAssertions` extends AssertJ's `Assertions`. With one static import, you get a special `assertThat` for `Value`
+along with the standard ones:
 
 ```java
 import static dev.zems.lib.value.junit.ValueAssertions.assertThat;
@@ -21,17 +22,24 @@ assertThat(Value.uuidOf("not-a-uuid"))
 assertThat(Value.listOf("a", "b"))
     .hasSize(2)
     .isListContaining(Value.of("a"));
+
+assertThat(Value.measurableOf("5 kg"))
+    .isEquivalentTo(Value.measurableOf("5000 g"))      // the same amount
+    .isNotEqualTo(Value.measurableOf("5000 g"))        // another unit
+    .isNotEquivalentTo(Value.measurableOf("4 kg"));
 ```
 
-State checks (`isPresent`, `isAbsent`, `isNullValue`, `isUndefined`, `isError`, `isTombstone`, `isUnsupported`), content
-checks (`hasStringValue`, `hasIntValue`, `hasUuidValue`, ...), collection checks (`hasSize`, `isListContaining`,
-`containsEntry`, ...), error inspection (`hasErrorMessage`, `extractingThrowable()` to drop into AssertJ's throwable
-assertions) and `hasUnsupportedReason` for a type-pair refusal are all chainable.
+You can chain many checks together. You can check the state (`isPresent`, `isAbsent`, `isNullValue`, `isUndefined`,
+`isError`, `isTombstone`, `isUnsupported`). You can check the content (`hasStringValue`, `hasIntValue`, `hasUuidValue`,
+...). You can check if two values mean the same (`isEquivalentTo`, `isNotEquivalentTo`). You can check collections
+(`hasSize`, `isListContaining`, `containsEntry`, ...). You can also check errors (`hasErrorMessage`,
+`extractingThrowable()` to use AssertJ's throwable assertions) or check why a type pair was refused
+(`hasUnsupportedReason`).
 
 ## Wire parity in one test
 
-`RoundTripFormatHarness` drives one parameterised test over the binary and the JSON format, so a record's wire shape is
-proven on both:
+`RoundTripFormatHarness` runs one parameterised test using both binary and JSON formats. This proves a record's wire
+shape in both formats:
 
 ```java
 record Person(String name, int age) {}
@@ -54,15 +62,20 @@ void personRoundTrips(RoundTripFormatHarness.Format format) {
 
 ## Choosing
 
-**Dependencies.** The test-support module brings AssertJ. Add JUnit Jupiter yourself when you use the harness, which is
-built for `@ParameterizedTest`.
+**Dependencies.** The test-support module brings AssertJ. You must add JUnit Jupiter yourself if you use the harness.
+The harness is built to work with `@ParameterizedTest`.
 
-**`isNullValue()`, not `isNull()`.** AssertJ's `isNull()` asks whether the reference is `null`; a `Value` reference
-never is. `isNullValue()` asks whether the value is the null marker. The same holds for the other state checks:
-`isError()` asks about the state, not about an exception.
+**`isNullValue()`, not `isNull()`.** In AssertJ, `isNull()` checks if a reference is `null`. A `Value` reference is
+never `null`. Instead, use `isNullValue()` to check if the value is the null marker. This rule applies to other checks
+too: `isError()` checks the state, not an exception.
 
-**The harness.** Use `RoundTripFormatHarness.all()` for every type you marshal, so a shape that round-trips in JSON but
-not in binary is caught; `binary()` or `json()` alone when one format is all you ship. The harness writes and reads
-through `ValueIo.framed()`; a streaming shape is covered by the same descriptor.
+**`isEqualTo` or `isEquivalentTo`.** `isEqualTo` uses `equals`, so it also fails if only the unit, the number type or
+the time zone is different. `isEquivalentTo` only fails if the meaning changes. For example, `5 kg` passes when compared
+to `5000 g`. Use `isEqualTo` for round-trip tests, because a changed unit is a bug there. Use `isEquivalentTo` when you
+only care about the amount, the number or the moment, and not how it is written.
 
-What the harness writes is explained in [Marshalling with ValueIo](marshalling.md).
+**The harness.** Use `RoundTripFormatHarness.all()` for every type you marshal. This helps find shapes that work in JSON
+but fail in binary. Use `binary()` or `json()` only if you ship one format. The harness writes and reads using
+`ValueIo.framed()`. The same descriptor also covers a streaming shape.
+
+Read [Marshalling with ValueIo](marshalling.md) to learn what the harness writes.

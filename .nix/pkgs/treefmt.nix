@@ -16,9 +16,6 @@ in
 {
   projectRootFile = "flake.nix";
 
-  # Generated TypeScript declaration; build output (target/) is already skipped via .gitignore.
-  settings.global.excludes = [ "**/next-env.d.ts" ];
-
   programs.nixfmt.enable = true;
   # Shell scripts (.sh): 2-space indent to match the existing hooks/run scripts.
   programs.shfmt = {

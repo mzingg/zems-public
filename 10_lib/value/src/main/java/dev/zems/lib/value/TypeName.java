@@ -3,13 +3,14 @@ package dev.zems.lib.value;
 import java.util.Objects;
 
 /**
- * A symbolic Java type name, the payload of a {@link dev.zems.lib.value.builtin.TypeValue}.
+ * A symbolic Java type name, the payload of a {@link dev.zems.lib.value.builtin.TypeValue}. Construct through
+ * {@link Value#typeOf(String)} or {@link Value#typeOf(Class)}: the canonical constructor is public only because records
+ * require it.
  *
  * <p>
  * The canonical form is what {@link Class#getName()} yields for top-level classes, nested classes
- * ({@code Outer$Inner}) and primitives: dot-separated Java identifiers. The name is never resolved to a
- * {@code Class}. Direct construction is supported; the constructor throws {@link IllegalArgumentException} on a
- * malformed name, where the {@code Value.typeOf(...)} factories answer an {@link ErrorValue}.
+ * ({@code Outer$Inner}) and primitives: dot-separated Java identifiers. Array and hidden class names have no such form.
+ * The name is never resolved to a {@code Class}.
  */
 public record TypeName(String name) {
   public TypeName {
@@ -19,13 +20,7 @@ public record TypeName(String name) {
     }
   }
 
-  /**
-   * True for one or more non-empty dot-separated segments that each satisfy {@link Character#isJavaIdentifierStart}
-   * and {@link Character#isJavaIdentifierPart}. Keywords pass, so primitive names such as {@code int} are accepted;
-   * array ({@code [Ljava.lang.String;}) and hidden ({@code Foo$$Lambda/0x1}) class names are rejected, as are
-   * {@code null} and blank input.
-   */
-  public static boolean isQualifiedName(String candidate) {
+  static boolean isQualifiedName(String candidate) {
     if (candidate == null || candidate.isEmpty()) {
       return false;
     }

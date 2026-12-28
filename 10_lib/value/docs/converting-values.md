@@ -1,9 +1,9 @@
 # Converting Values
 
-One generic verb converts any value to a target class. For the everyday scalar cases it sits right on the value,
-`convertTo(Class)`. A conversion that cannot succeed returns an `UnsupportedValue<T>` when no conversion exists for the
-type pair, or an `ErrorValue<T>` when this value is refused, both naming the source type, the target type and the
-reason. Never an exception:
+You can use one general verb to convert any value to a target class. For simple values, use `convertTo(Class)` directly
+on the value. If the conversion cannot succeed, it never throws an exception. Instead, it returns an
+`UnsupportedValue<T>` if no conversion exists for the type pair, or an `ErrorValue<T>` if this value is refused. Both
+tell you the source type, the target type, and the reason:
 
 ```java
 Value<LocalDate> date = Value.of("2031-04-01").convertTo(LocalDate.class); // every canonical string form parses
@@ -22,9 +22,9 @@ Value.of(UUID.randomUUID()).convertTo(Integer.class).recover(0);  // Value.of(0)
 
 ## Lossy conversions state their policy
 
-A lossy or unit-ambiguous conversion runs only through a conversion that states its policy. A `Converter` carries the
-full surface: `with(...)` derives a new converter with the policy registered (the original is never touched) and the
-same verb runs everything. Build it once, keep it, reuse it:
+If a conversion loses data or is unclear about units, it runs only through a conversion that states its policy. A
+`Converter` has the full surface. You use `with(...)` to create a new converter with a specific policy. This does not
+change the original converter. The same verb runs everything. Build it once, save it, and use it again:
 
 ```java
 Converter rounding = Converter.standard().with(Conversions.doubleToInt(Rounding.DOWN));
@@ -34,12 +34,13 @@ Converter epochs = Converter.standard().with(Conversions.epochToInstant(EpochUni
 epochs.convert(Value.of(1_700_000_000L), Instant.class);  // Value.of(Instant.parse("2023-11-14T22:13:20Z"))
 ```
 
-`Rounding` has no `UNNECESSARY`: refusing whenever rounding would drop content is what the standard converter does
-without any policy, so a constant for it would only be a second way to spell the default.
+`Rounding` does not have an `UNNECESSARY` setting. Without any policy, the standard converter already refuses whenever
+rounding would lose data. Adding a constant for this would be a second way to say the default.
 
 ## Your own conversion
 
-A custom conversion rides the same contract; at the call site it is indistinguishable from a shipped one:
+You can make your own conversion rules. They work the same way as the built-in ones. When you use them, they look
+exactly like the standard ones:
 
 ```java
 record Celsius(double degrees) {}
@@ -51,21 +52,23 @@ thermometer.convert(Value.of(273.15d), Celsius.class);    // Value.of(new Celsiu
 
 ## Choosing
 
-**`convertTo` or a `Converter`.** `value.convertTo(Target.class)` runs the standard converter: every lossless move,
-every canonical string form, records from structures and back. Reach for `Converter.standard().with(...)` only when a
-conversion needs a policy: a rounding, an epoch unit, or a conversion of your own.
+**`convertTo` or a `Converter`.** Use `value.convertTo(Target.class)` to run the standard converter. This covers every
+lossless conversion, every canonical string form, and records from structures and back. Use
+`Converter.standard().with(...)` only when a conversion needs a policy: a rounding, an epoch unit, or your own
+conversion.
 
-**Which lossy policy.** `Conversions.doubleToInt(Rounding.DOWN)` and its siblings (`floatToLong`, `bigDecimalToInt`,
-...) name the rounding mode the caller accepts, one of `Rounding`'s constants.
-`Conversions.epochToInstant(EpochUnit.SECONDS)` or `MILLIS` says what a `Long` means as a point in time; without it a
-`Long` to `Instant` conversion does not exist, because the unit is ambiguous.
+**Which lossy policy.** Use methods like `Conversions.doubleToInt(Rounding.DOWN)` to name the rounding mode you accept.
+Other examples include `floatToLong` and `bigDecimalToInt`. You must pick a constant from `Rounding`. Use
+`Conversions.epochToInstant(EpochUnit.SECONDS)` or `MILLIS` to say what a `Long` represents as a point in time. Without
+this, a `Long` to `Instant` conversion does not exist, because the unit is ambiguous.
 
-**Keep the converter.** `with(...)` answers a new `Converter` and leaves the original untouched, so build one per policy
-set, store it in a field, and reuse it; building it per call is correct but wasteful.
+**Keep the converter.** The `with(...)` method creates a new `Converter` but does not change the old one. To save
+resources, create a converter for each set of rules, save it in a field, and reuse it. Creating a new one every time
+works, but it is wasteful.
 
-**Custom conversions.** `Conversion.of(Source.class, Target.class, fn)` where `fn` answers a `Value<Target>`: a present
-value, or an `ErrorValue` for a source it refuses. The converter re-states a refusal in its own frame,
-`Cannot convert <Source> to <Target>: <reason>`, and keeps your reason.
+**Custom conversions.** Use `Conversion.of(Source.class, Target.class, fn)` to make your own. The function `fn` must
+return a `Value<Target>`. It can return a present value, or an `ErrorValue` for a source it refuses. The converter then
+puts the refusal in its own frame, `Cannot convert <Source> to <Target>: <reason>`, and keeps your reason.
 
-A type name in a type slot binds to a class only through `BoundTypes` at the call site; see
+A type name in a type slot only connects to a class through `BoundTypes` at the call site; see
 [Type names as data](type-names.md).

@@ -2,7 +2,6 @@ package dev.zems.lib.value.valueio;
 
 import dev.zems.lib.value.Value;
 import dev.zems.lib.value.ValueState;
-import dev.zems.lib.value.valueio.descriptor.SlotSpec;
 import dev.zems.lib.value.valueio.descriptor.TypeDescriptor;
 import dev.zems.lib.value.valueio.wire.WireConstraints;
 import java.util.Objects;
@@ -11,15 +10,16 @@ import java.util.Objects;
  * Format-agnostic reader of marshalled state; use it in a try-with-resources block.
  *
  * <p>
- * Every slot method takes a non-negative slot {@code id} and a {@code name}: binary formats read by id, JSON by name.
- * Slot aliases ({@link SlotSpec#aliases()}) apply to name-keyed formats only and never pass through this interface.
+ * Every slot method takes a non-negative slot {@code id} and a {@code name}. Binary formats read by id. JSON reads the
+ * key {@code __slot<id>}, or the name itself when it is reserved, which means that it starts with {@code $} or
+ * {@code __}.
  */
 public interface StateReader extends AutoCloseable {
   default boolean readBooleanOr(int id, String name, boolean defaultValue) {
     return hasField(id, name) ? readBoolean(id, name) : defaultValue;
   }
 
-  /** True when the wire has a slot for {@code id} (binary) or {@code name} (JSON), whichever the format keys by. */
+  /** True when the wire has the slot under the key that the format uses for {@code id} and {@code name}. */
   boolean hasField(int id, String name);
 
   boolean readBoolean(int id, String name);

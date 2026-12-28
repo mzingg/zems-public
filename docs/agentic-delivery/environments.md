@@ -1,12 +1,12 @@
 # Environments and Pipeline
 
-The process runs on the developer machine, proves every change again in a pipeline and deploys it through a chain of
-environments. Feature flags separate deploying a change from releasing it to users.
+The process runs on the developer's computer. It proves every change again in a pipeline and then deploys it through a
+chain of environments. Feature flags separate deploying a change from releasing it to users.
 
 ## Local Development Environment
 
-The agentic process runs on the developer machine ("CLI first"), so the machine is part of the process and is set up the
-same way for every engineer and for CI.
+The agentic process runs on the developer's computer ("CLI first"), so the computer is part of the process. Every
+engineer and the CI use the same setup.
 
 ```mermaid
 flowchart TB
@@ -20,20 +20,20 @@ flowchart TB
   style machine stroke-width:3px
 ```
 
-| Name                   | Role                                                                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reproducible Toolchain | Every tool pinned to an exact version and installed from the repository (for example a Nix flake or version files), so a machine and CI build alike                |
-| Agent Tool Settings    | Repository-level settings for each agentic CLI tool: permissions, denied reads of secret files, agent memory and agent attribution switched off                    |
-| Git Hooks              | The hooks the setup switches on, which run the Commit Gate locally on every commit                                                                                 |
-| Secrets Provisioning   | Provides every secret the engineer and the agents need from a password manager, through a script the engineer runs on purpose, into prefixed environment variables |
-| Scratch Worktrees      | Separate, git-ignored working trees for harness tests and experiments, so they never touch the engineer's working tree                                             |
+| Name                   | Role                                                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reproducible Toolchain | Every tool is pinned to an exact version and installed from the repository (for example a Nix flake or version files). This makes the machine and CI builds the same.                         |
+| Agent Tool Settings    | Settings for each agentic CLI tool stored in the repository. These control permissions, block reading secret files, and turn off agent memory and attribution.                                |
+| Git Hooks              | The hooks that the setup switches on. They run the Commit Gate locally on every commit.                                                                                                       |
+| Secrets Provisioning   | A script that the engineer runs on purpose to get every secret that the engineer and the agents need from a password manager. It puts these secrets into environment variables with a prefix. |
+| Scratch Worktrees      | Separate working areas that Git ignores. These are used for harness tests and experiments so they never touch the engineer's working tree.                                                    |
 
 ## Delivery Pipeline
 
-The pipeline is a full Continuous Integration and Continuous Delivery (CI/CD) chain from a commit to production. It runs
-the [deterministic checks](checks-and-gates.md#deterministic-checks) again on a clean machine, and its events are the
-source of the DevOps Research and Assessment (DORA) metrics the [Business Case](the-case.md#business-case) is measured
-with.
+The pipeline is a complete system for Continuous Integration and Continuous Delivery (CI/CD). It moves code from a
+commit all the way to production. It runs the [deterministic checks](checks-and-gates.md#deterministic-checks) again on
+a fresh machine. The events from this pipeline are the source of the DevOps Research and Assessment (DORA) metrics that
+the [Business Case](the-case.md#business-case) is measured with.
 
 ```mermaid
 flowchart TB
@@ -48,19 +48,19 @@ flowchart TB
   style pipeline stroke-width:3px
 ```
 
-| Name                   | Role                                                                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| CI Server              | Runs the full build, all tests and the Integration Gate on a clean machine for every push to the main branch         |
-| Artefact Registry      | Stores the versioned, signed artefacts with their Software Bill of Materials (SBOM) and provenance                   |
-| Infrastructure as Code | Describes every environment in the repository, so the pipeline can create and change it                              |
-| Delivery Events        | Offers the deployment events and their outcome through an API, the base the cockpit calculates the DORA metrics from |
+| Name                   | Role                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| CI Server              | Runs the full build, all tests, and the Integration Gate on a clean machine every time code is pushed to the main branch |
+| Artefact Registry      | Stores versioned and signed artefacts along with their Software Bill of Materials (SBOM) and provenance                  |
+| Infrastructure as Code | Defines every environment in the repository so the pipeline can build or change them                                     |
+| Delivery Events        | Provides deployment events and results through an API. The cockpit uses this data to calculate DORA metrics              |
 
 ## Delivery Target Environments
 
-With trunk-based delivery, every push to the main branch is built once and deployed. Preview and Integration run the
-same deployment and differ only in their flag set. Staging holds the release candidate, and the Release Engineer governs
-its flag set to verify what is about to reach users. Every environment offers its failure and restore events through an
-API, for the delivery event log; live monitoring is out of scope of the model.
+In trunk-based delivery, every push to the main branch is built once and deployed. Preview and Integration use the same
+deployment. They only differ in their flag settings. Staging holds the release candidate. The Release Engineer controls
+the flags in Staging to check what will go to users. Every environment offers its failure and restore events through an
+API, for the delivery event log. Live monitoring is not part of this model.
 
 ```mermaid
 flowchart TB
@@ -81,24 +81,24 @@ flowchart TB
   style envs stroke-width:3px
 ```
 
-| Environment | Purpose                                                                        | Deployed                            | Flag set                         | Data                          |
-| ----------- | ------------------------------------------------------------------------------ | ----------------------------------- | -------------------------------- | ----------------------------- |
-| Preview     | Shows what is coming: the latest change with every new flag switched on        | On every push                       | Cutting edge                     | Synthetic                     |
-| Integration | Proves the latest change does not break what users see today                   | On every push                       | Same as production               | Synthetic                     |
-| Staging     | Lets the Release Engineer verify the release candidate before it reaches users | On promotion of a release candidate | Governed by the Release Engineer | Anonymised or production-like |
-| Production  | Serves the users                                                               | On the human deployment approval    | Switched by the Product Owner    | Real                          |
+| Environment | Purpose                                                                   | Deployed                             | Flag set                           | Data                          |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------- | ----------------------------- |
+| Preview     | Shows what is coming: the latest change with every new flag turned on     | On every push                        | Cutting edge                       | Synthetic                     |
+| Integration | Proves that the latest change does not break what users see now           | On every push                        | Same as production                 | Synthetic                     |
+| Staging     | Lets the Release Engineer check the release candidate before users see it | When a release candidate is promoted | Controlled by the Release Engineer | Anonymised or production-like |
+| Production  | Serves the users                                                          | When a human approves the deployment | Switched by the Product Owner      | Real                          |
 
 A release candidate is the artefact of a main-branch commit that the Release Engineer picks for the next production
-deployment; the pick is what promotes it to Staging.
+deployment. This choice promotes it to Staging.
 
 ## Feature Flag Management
 
-Feature flags let a user-facing change go to the main branch before it is released, so committing and releasing stay
-separate decisions. They are used sparingly: a change gets a flag only where users would see it and someone must be able
-to switch it; everything else ships as an additive change or behind a versioned API, because every flag is a code path
-to test twice and to remove later. The story or the issue names the flag; agents build the code paths behind it and
-never switch a flag, in no environment. A flag changes by a human's hand, or by an environment's standing rule such as
-Preview's every new flag on.
+With feature flags, you can put a user-facing change in the main branch before it is released. This keeps committing and
+releasing as two separate decisions. Use flags sparingly. Only use a flag if users would see the change and someone must
+be able to switch it. Everything else ships as an additive change or behind a versioned API. This is because every flag
+is a code path that must be tested twice and removed later. The story or the issue names the flag. Agents build the code
+paths behind the flag, but they never switch a flag, in any environment. A human must change a flag, or an environment's
+standing rule must do it (like Preview, where every new flag is on).
 
 ```mermaid
 flowchart TB
@@ -113,8 +113,8 @@ flowchart TB
   style service stroke-width:3px
 ```
 
-| Name           | Role                                                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Flag Service   | Holds the flag states outside the repository and changes them at runtime, per environment, user group or share of users |
-| Flag Client    | The part of the solution that asks the flag service which code path to take; the repository holds only the flag names   |
-| Flag Audit Log | Records who changed which flag, when and why                                                                            |
+| Name           | Role                                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flag Service   | Stores the flag states outside the repository. It changes them while the app is running based on the environment, user group, or percentage of users. |
+| Flag Client    | The part of the code that asks the Flag Service which path to take. The code repository only stores the flag names.                                   |
+| Flag Audit Log | Keeps a record of who changed a flag, when they did it, and why.                                                                                      |

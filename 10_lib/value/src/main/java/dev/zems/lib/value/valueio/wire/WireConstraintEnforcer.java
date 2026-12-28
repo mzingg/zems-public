@@ -6,7 +6,7 @@ public final class WireConstraintEnforcer {
   private WireConstraintEnforcer() {}
 
   // A negative count passes the maximum check and would surface later as a JDK negative-array-size error or an empty
-  // result; rejecting it here keeps a wrapped or hostile size prefix a structured violation.
+  // result. Rejecting it here keeps a wrapped or hostile size prefix a structured violation.
   private static void rejectNegative(String constraint, long observed) {
     if (observed < 0) {
       throw new WireConstraintViolationException(constraint, "negative declared length " + observed);

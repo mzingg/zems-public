@@ -1,5 +1,4 @@
-'use client';
-
+import {Button} from '@zems/react-components';
 import {useState} from 'react';
 import type {Journey} from '@/docs-source/blocks';
 
@@ -15,6 +14,7 @@ export function Stepper({journey}: {journey: Journey}) {
           <li key={state}>
             <button
               type="button"
+              className="zm-type-tag"
               aria-current={position === index ? 'step' : undefined}
               onClick={() => setIndex(position)}
             >
@@ -31,9 +31,9 @@ export function Stepper({journey}: {journey: Journey}) {
               <strong>{gate.name}</strong>
             </p>
             <dl>
-              <dt>Checks</dt>
+              <dt className="zm-type-ui-strong">Checks</dt>
               <dd>{gate.checks}</dd>
-              <dt>Human decision</dt>
+              <dt className="zm-type-ui-strong">Human decision</dt>
               <dd>{gate.decision}</dd>
             </dl>
           </>
@@ -44,12 +44,12 @@ export function Stepper({journey}: {journey: Journey}) {
         )}
       </div>
       <div className="stepper-controls">
-        <button type="button" className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <Button disabled={index === 0} onClick={() => setIndex(index - 1)}>
           Back
-        </button>
-        <button type="button" disabled={index === last} onClick={() => setIndex(index + 1)}>
+        </Button>
+        <Button variant="primary" disabled={index === last} onClick={() => setIndex(index + 1)}>
           {gate ? `Pass the ${gate.name}` : 'Done'}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,0 +1,539 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
+      },
+      "mono": {
+        "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+      }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 3.2,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.08,
+          "unit": "rem"
+        },
+        "lineHeight": 1.1
+      },
+      "$description": "The h1 of every page; scales down with clamp(2.2rem, 4.5vw, 3.2rem). Letter spacing -0.025em of the font size."
+    },
+    "lead": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.2,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.6
+      },
+      "$description": "Intro paragraph under a page title, in text-muted."
+    },
+    "card-title": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.0225,
+          "unit": "rem"
+        },
+        "lineHeight": 1.1
+      },
+      "$description": "Library name in a library card. Letter spacing -0.015em of the font size."
+    },
+    "section-title": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.35,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.0135,
+          "unit": "rem"
+        },
+        "lineHeight": 1.25
+      },
+      "$description": "h2 inside page content. Letter spacing -0.01em of the font size."
+    },
+    "item-title": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.15,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": -0.0115,
+          "unit": "rem"
+        },
+        "lineHeight": 1.3
+      },
+      "$description": "Card titles (Card, RowCard, JumpCard), essay titles, FAQ panel headings, the header wordmark. Letter spacing -0.01em of the font size."
+    },
+    "eyebrow": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.8,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0.064,
+          "unit": "rem"
+        },
+        "lineHeight": 1.3
+      },
+      "$description": "Uppercase section labels (Libraries, Essays, Key facts) in text-muted. Letter spacing 0.08em of the font size."
+    },
+    "eyebrow-sm": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.72,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0.0576,
+          "unit": "rem"
+        },
+        "lineHeight": 1.3
+      },
+      "$description": "Small uppercase labels: inside cards, nav group labels, guide-list headings, the \"On this page\" label, the Soon corner. Letter spacing 0.08em of the font size."
+    },
+    "prose": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.08,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.75
+      },
+      "$description": "Long-form explanation and guide paragraphs."
+    },
+    "body": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 1.05,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.55
+      },
+      "$description": "Library card description."
+    },
+    "body-sm": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.95,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.5
+      },
+      "$description": "Card bodies, companion descriptions, essay summaries, FAQ panel copy, callout bodies."
+    },
+    "ui": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.92,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "Navigation links, summaries, news items."
+    },
+    "ui-strong": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.92,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "Labels, table headers, callout and page-link titles in UI text."
+    },
+    "button": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.9,
+          "unit": "rem"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.2
+      },
+      "$description": "Button and text-link actions."
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.85,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "Descriptions under FAQ questions; essay dates; captions under previews."
+    },
+    "tag": {
+      "$value": {
+        "fontFamily": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        "fontSize": {
+          "value": 0.78,
+          "unit": "rem"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.3
+      },
+      "$description": "Tag labels; the Copy button; the FAQ Details link; SideNav group summaries."
+    },
+    "code-block": {
+      "$value": {
+        "fontFamily": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "fontSize": {
+          "value": 0.88,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.6
+      },
+      "$description": "Code samples in pre blocks and inline code in prose."
+    },
+    "coordinate": {
+      "$value": {
+        "fontFamily": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "fontSize": {
+          "value": 0.82,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "Maven coordinates under a library name, in text-muted."
+    },
+    "badge-glyph": {
+      "$value": {
+        "fontFamily": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "fontSize": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1
+      },
+      "$description": "The one-letter library badge glyph."
+    },
+    "chip-glyph": {
+      "$value": {
+        "fontFamily": ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "fontSize": {
+          "value": 0.72,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "lineHeight": 1
+      },
+      "$description": "The two-letter companion chip glyph."
+    }
+  },
+  "space": {
+    "1": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "$description": "Gap inside companion nav, tight summary padding."
+    },
+    "2": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "Gap between buttons; between row cards."
+    },
+    "3": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "$description": "FAQ item padding block, search field inline padding."
+    },
+    "4": {
+      "$value": {
+        "value": 0.9,
+        "unit": "rem"
+      },
+      "$description": "Badge-to-title gap; button inline padding; card section gaps."
+    },
+    "5": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "Header block padding; code block padding; default stack gap."
+    },
+    "6": {
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$description": "Shell gutter; gap between library cards; row-card inline padding."
+    },
+    "7": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Library card padding; footer top padding."
+    },
+    "8": {
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "$description": "Rail-to-content row gap; hero bottom padding."
+    },
+    "9": {
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      },
+      "$description": "Rail-to-content column gap; space between page sections."
+    },
+    "10": {
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      },
+      "$description": "Space above the footer."
+    },
+    "$type": "dimension"
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$description": "Everything. ZEMS has no rounded corners: cards, buttons, badges, fields, tags."
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control-sm": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Copy button height."
+    },
+    "control-md": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Buttons and nav links — minimum height."
+    },
+    "control-lg": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Search field, companion row summary."
+    },
+    "badge-lg": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Library badge in a library card."
+    },
+    "badge-sm": {
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      },
+      "$description": "Companion chip."
+    },
+    "stripe": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Library colour stripe on the left edge of a library card."
+    },
+    "shell-max": {
+      "$value": {
+        "value": 76,
+        "unit": "rem"
+      },
+      "$description": "Max width of the page shell."
+    },
+    "rail-min": {
+      "$value": {
+        "value": 14,
+        "unit": "rem"
+      },
+      "$description": "Basis of the left rail before it wraps under content."
+    },
+    "border-width": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Hairline border of every primitive: callout, table, card, fields, page links."
+    },
+    "focus-width": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of the focus outline on every interactive element."
+    },
+    "focus-offset": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Gap between an element and its focus outline."
+    },
+    "indicator-width": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Accent bar under the selected tab; the rule beside the current sub-page in SideNav; the rule of the table of contents."
+    },
+    "check-size": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Side of the checkbox box."
+    },
+    "icon-md": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Inline icon beside text: callout icon."
+    },
+    "icon-sm": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Small inline icon: select chevron, checkbox mark, error icon."
+    },
+    "flyout-width": {
+      "$value": {
+        "value": 34,
+        "unit": "rem"
+      },
+      "$description": "Width of the FAQ flyout panel."
+    },
+    "corner-size": {
+      "$value": {
+        "value": 88,
+        "unit": "px"
+      },
+      "$description": "Side of the Soon corner on an unreleased library card."
+    },
+    "header-search-basis": {
+      "$value": {
+        "value": 16,
+        "unit": "rem"
+      },
+      "$description": "Flex basis of the search field in the site header."
+    },
+    "display-min": {
+      "$value": {
+        "value": 2.2,
+        "unit": "rem"
+      },
+      "$description": "Lower bound of the display text style's fluid size, clamp(2.2rem, 4.5vw, 3.2rem); the upper bound is the display fontSize."
+    }
+  }
+}

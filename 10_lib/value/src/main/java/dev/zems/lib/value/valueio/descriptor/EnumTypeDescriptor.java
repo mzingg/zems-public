@@ -10,7 +10,7 @@ import java.util.Objects;
 
 /**
  * Synthesised descriptor of an enum: the wire form is the constant's {@link Enum#name()} in the scalar one-slot shape
- * (slot {@code 0}, name {@code "value"}), never the ordinal, so reordering constants keeps old payloads readable.
+ * (slot {@code 0}, name {@code "value"}). It is never the ordinal, so reordering constants keeps old payloads readable.
  * {@link EnumAlias} names are accepted on read. An unknown wire constant throws {@link IllegalStateException}; under
  * {@link UnknownConstantPolicy#ERROR_VALUE} a read that yields a {@link Value} answers an {@code ErrorValue} instead.
  * Equality is on the descriptor name and the enum class; aliases and the policy do not affect it.

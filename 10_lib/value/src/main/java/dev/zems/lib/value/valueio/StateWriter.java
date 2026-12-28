@@ -15,8 +15,9 @@ import java.util.Objects;
  * Format-agnostic writer of marshalled state; use it in a try-with-resources block.
  *
  * <p>
- * Every slot method takes a non-negative slot {@code id} and a {@code name}: binary formats key by id, JSON by name.
- * Top-level and single-slot writes use id {@code 0}.
+ * Every slot method takes a non-negative slot {@code id} and a {@code name}. Binary formats write the id as the key.
+ * JSON writes {@code __slot<id>}, or the name itself when it is reserved, which means that it starts with {@code $} or
+ * {@code __}. Top-level and single-slot writes use id {@code 0}.
  */
 public interface StateWriter extends AutoCloseable {
   String PAYLOAD_SLOT_NAME = "$payload";

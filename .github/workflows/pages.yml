@@ -1,16 +1,18 @@
 name: Deploy GitHub Pages
 
-# Serves the project website (zems.dev) from this public repo. The site is a next.js static export authored in the
-# upstream monorepo under 50_frontend/site_zems_public and lands here as source via promote; this workflow builds
-# the export and deploys it to GitHub Pages. The site renders the repo markdown (README.md, docs/, and the README.md
-# and docs/ of every library whose POM is marked public), so a change to any of those paths redeploys it. Every
-# promote stamps the release version into the library setup pages, so every release redeploys the site with the
-# version it shipped with.
+# Serves the project website (zems.dev) from this public repo. The site is prerendered to static files by Vite; it is
+# authored in the upstream monorepo under 50_frontend/site_zems_public and lands here as source via promote. This
+# workflow builds the site and deploys it to GitHub Pages. The site renders the repo markdown (README.md, docs/, and
+# the README.md and docs/ of every library whose POM is marked public), so a change to any of those paths redeploys
+# it. Every promote stamps the release version into the library setup pages, so every release redeploys the site with
+# the version it shipped with.
 on:
   push:
     branches: ['main']
     paths:
       - '50_frontend/site_zems_public/**'
+      - '10_lib/react_components/**'
+      - '40_design/zems_identity/**'
       - 'README.md'
       - 'docs/**'
       - '10_lib/*/README.md'

@@ -1,8 +1,8 @@
 # The Deliver Run
 
-One deliver run takes one open work item to a commit. The Delivery Lead Agent runs it and hands every other agent
-pointers to the work item and the plan, never its own summary of them. The run has four steps; each ends at a human
-touchpoint, and the review can send the work back to any earlier step.
+One deliver run moves one open work item to a commit. The Delivery Lead Agent runs the process. It gives every other
+agent pointers to the work item and the plan. It never gives its own summary of them. The run has four steps. Each step
+ends at a human touchpoint. A review can send the work back to any earlier step.
 
 ```mermaid
 flowchart TD
@@ -47,13 +47,13 @@ Purpose: pin the acceptance criteria by tests, then write the code that passes t
 Starts when: the plan is approved
 Who: Test Agent, Code Agent, Delivery Lead Agent
 Steps:
-1. The Test Agent writes the journey tests from the plan's acceptance criteria, with the flag on and off where the work item names one; they fail, because the code does not exist yet
+1. The Test Agent writes the journey tests from the plan's acceptance criteria, with the flag on and off where the work item names one. They fail, because the code does not exist yet
 2. The Code Agent writes the production code until the tests pass; it never edits tests
 3. The Test Agent adds contract tests for the new public modules
 Produces: tests and code in the working tree, not yet committed
 Gate: none; the checks run at the Commit Gate
 Human touchpoint: only rulings the run cannot make itself, such as when to run a long verification step
-Way back: a journey test that would have to change stops the round, because that changes the acceptance; a ruling that changes the plan is recorded in the plan as a dated decision
+Way back: a journey test that would have to change stops the round, because that changes the acceptance. A ruling that changes the plan is recorded in the plan as a dated decision
 ```
 
 ## Verify and Review
@@ -63,7 +63,7 @@ Purpose: prove the change works where tests cannot reach, and that it matches pl
 Starts when: the tests pass
 Who: Engineer, Reviewer Agent, Delivery Lead Agent
 Steps:
-1. The Delivery Lead Agent hands the Engineer a numbered list of manual steps in the outside systems the plan names, each with the exact action and the observation that proves it; it runs the repository commands next to them itself
+1. The Delivery Lead Agent hands the Engineer a numbered list of manual steps in the outside systems the plan names. Each step has the exact action and the observation that proves it. The Delivery Lead Agent runs the repository commands next to these steps itself
 2. The Engineer reports each step as done, changed or failed, with the observation in their own words
 3. The Reviewer Agent runs the tests and reviews the test and code changes and the reported results; it trusts no claim it has not checked
 4. The Reviewer Agent returns a verdict: changes needed, with feedback items for each agent or the Engineer, or satisfied

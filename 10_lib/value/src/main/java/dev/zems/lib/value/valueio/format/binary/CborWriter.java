@@ -25,7 +25,8 @@ final class CborWriter {
   private static final int MAX_UTF8_BYTES_PER_CHAR = 3;
 
   // ThreadLocal, not an instance field: a CborWriter is built per serialise call, so an instance scratch would never
-  // amortise (measured at tens of gigabytes of scratch allocation over one benchmark preparation run).
+  // amortise. An instance scratch was measured at tens of gigabytes of scratch allocation over one benchmark
+  // preparation run.
   private static final ThreadLocal<byte[]> TEXT_SCRATCH = ThreadLocal.withInitial(() -> new byte[256]);
 
   static final int MAX_RETAINED_SCRATCH = 8 * 1024;

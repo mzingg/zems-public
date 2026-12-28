@@ -1,7 +1,7 @@
 import type {Definition, Link} from 'mdast';
 import {visit} from 'unist-util-visit';
-import {linkedPath, parseMarkdown} from './links.ts';
-import {type DocSource, pageUrl, SITE_NAME} from './sources.ts';
+import {linkedPath, parseMarkdown} from '@/docs-source/links';
+import {type DocSource, pageUrl, SITE_NAME} from '@/docs-source/sources';
 
 export type NavItem = {label: string; href: string; external?: true};
 export type NavGroup = {label: string; items: NavItem[]};

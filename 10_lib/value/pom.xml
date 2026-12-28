@@ -17,7 +17,7 @@
   <artifactId>value</artifactId>
 
   <name>ZEMS (lib) | Value</name>
-  <description>Immutable value types for Java, built to become value classes when Project Valhalla lands. Each value carries its own state, such as null or an error, so bad input does not throw where it is parsed: it travels with the data and is handled where it is used.</description>
+  <description>Immutable value types for Java. They are built to become value classes when Project Valhalla is released. Each value holds its own state, such as null or an error, so bad input does not throw an exception where it is parsed. Instead, the error stays with the data, and you handle it where you use the data.</description>
 
   <properties>
     <!-- Marks this module for the public mirror (zems-public). The promote tooling in 80_ops/promote copies every

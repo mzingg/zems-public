@@ -265,6 +265,68 @@ class ValueAssertTest {
     }
   }
 
+  @Nested
+  @DisplayName("equivalence")
+  class Equivalence {
+
+    @Test
+    void isEquivalentToPassesForTheSameNumberOfAnotherType() {
+      assertThat(Value.of(42)).isEquivalentTo(Value.of(42L));
+    }
+
+    @Test
+    void isEquivalentToFailsForAnotherAmountShowingBothValues() {
+      Value<Quantity> actual = Value.measurableOf("5 kg");
+      Value<Quantity> expected = Value.measurableOf("4 kg");
+
+      assertThatThrownBy(() -> assertThat(actual).isEquivalentTo(expected))
+        .isInstanceOf(AssertionError.class)
+        .hasMessage(
+          String.format(
+            "%nExpecting:%n  <MeasurableValue[quantity=5 kg]>%nto be equivalent to:%n  <MeasurableValue[quantity=4 kg]>"
+          )
+        );
+    }
+
+    @Test
+    void isEquivalentToFailsForNull() {
+      assertThatThrownBy(() -> assertThat(Value.of(1)).isEquivalentTo(null))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining("to be equivalent to");
+    }
+
+    @Test
+    void isNotEquivalentToPassesForAnotherNumberAndForNull() {
+      assertThat(Value.of(1)).isNotEquivalentTo(Value.of(2)).isNotEquivalentTo(null);
+    }
+
+    @Test
+    void isNotEquivalentToFailsForTheSameAmountShowingBothValues() {
+      Value<Quantity> actual = Value.measurableOf("5 kg");
+      Value<Quantity> other = Value.measurableOf("5000 g");
+
+      assertThatThrownBy(() -> assertThat(actual).isNotEquivalentTo(other))
+        .isInstanceOf(AssertionError.class)
+        .hasMessage(
+          String.format(
+            "%nExpecting:%n  <MeasurableValue[quantity=5 kg]>%nnot to be equivalent to:%n  <MeasurableValue[quantity=5000 g]>"
+          )
+        );
+    }
+
+    @Test
+    void bothAssertionsFailForANullActual() {
+      Value<Integer> missing = null;
+
+      assertThatThrownBy(() -> assertThat(missing).isEquivalentTo(Value.of(1)))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining("Expecting actual not to be null");
+      assertThatThrownBy(() -> assertThat(missing).isNotEquivalentTo(Value.of(1)))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining("Expecting actual not to be null");
+    }
+  }
+
   enum Status {
     ACTIVE,
     ARCHIVED,

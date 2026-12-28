@@ -184,8 +184,8 @@ public sealed interface ValueTransforms<T> permits Value {
   }
 
   /**
-   * Replaces an {@link ErrorValue} with the {@code Value} that {@code recovery} derives from its throwable, and an
-   * {@link UnsupportedValue} with the one it derives from a fresh {@link UnsupportedOperationException} carrying the
+   * Replaces an {@link ErrorValue} with the {@code Value} that {@code recovery} derives from its throwable. It replaces
+   * an {@link UnsupportedValue} with the one it derives from a fresh {@link UnsupportedOperationException} carrying the
    * reason; every other state passes through.
    */
   default Value<T> recoverWith(Function<? super Throwable, ? extends Value<T>> recovery) {

@@ -7,9 +7,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Immutable {@link Set} wrapper. A non-null {@code elementType} (typically a {@code TypeDescriptor.oneOf(...)}) pins the
- * element descriptor so a set with mixed element types can be written without an explicit descriptor; when it is
- * {@code null} the descriptor is inferred from the elements. Equality is by elements only.
+ * Immutable {@link Set} wrapper. A non-null {@code elementType} (typically a {@code TypeDescriptor.oneOf(...)}) pins
+ * the element descriptor. This allows a set with mixed element types to be written without an explicit descriptor. When
+ * it is {@code null}, the descriptor is inferred from the elements. Equality is by elements only.
  */
 public record SetValue<E>(
   Set<Value<E>> elements,

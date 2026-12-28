@@ -24,9 +24,9 @@ public final class BoundTypes<T> {
   /**
    * Binds {@code members} under {@code base}. Binding one class twice binds it once; an empty set refuses every name.
    *
-   * @throws IllegalArgumentException if {@code base}, the array or a member is {@code null}; a member is not a subtype
-   *     of {@code base}; a member's name is not a qualified type name (an array or hidden class); or two distinct
-   *     classes share one name
+   * @throws IllegalArgumentException if {@code base}, the array or a member is {@code null}, or a member is not a
+   *     subtype of {@code base}. Also if a member's name is not a qualified type name (an array or hidden class), or two
+   *     distinct classes share one name.
    */
   @SafeVarargs
   public static <T> BoundTypes<T> of(Class<T> base, Class<? extends T>... members) {

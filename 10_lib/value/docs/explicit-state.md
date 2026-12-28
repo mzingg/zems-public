@@ -1,7 +1,7 @@
 # Explicit State
 
-A `Value<T>` is either present, with a payload of type `T`, or one of six state markers. The markers replace scattered
-null checks with states you spell and match on:
+A `Value<T>` can either be present, with a payload of type `T`, or it can be one of six state markers. These markers
+replace scattered null checks with clear states that you can name and match on:
 
 ```java
 Value<String> none = Value.nullValue();        // NullValue — "null" was chosen on purpose
@@ -13,7 +13,7 @@ Value<Integer> cannot = Value.of(UUID.randomUUID()).convertTo(Integer.class);
                                                // UnsupportedValue — the request cannot be served
 ```
 
-The state checks act on sets of markers, and so do the combinators that recover:
+The state checks act on sets of markers. The combinators that recover do the same:
 
 ```mermaid
 flowchart LR
@@ -38,8 +38,8 @@ gone.isDefined();      // true — a tombstone is defined and not null, only rem
 
 ## Reading a value
 
-Pattern-match on the sealed hierarchy when you handle several states in one place; the compiler checks the switch is
-complete:
+Use pattern-matching on the sealed hierarchy if you need to handle several states in one place. The compiler checks that
+the switch is complete:
 
 ```java
 Value<Integer> port = Value.of(8080);
@@ -51,8 +51,8 @@ String label = switch (port) {
 };                                             // "port 8080"
 ```
 
-Use the `is...()` checks and the `as...()` accessors when one question suffices. The accessors are same-type only: a
-number read as a string, or a string as a number, goes through `convertTo(Class)`
+Use `is...()` to check a state and `as...()` to get the data if you only need to check one thing. The accessors are
+same-type only. To read a number as a string, or a string as a number, you must use `convertTo(Class)`
 ([Converting values](converting-values.md)).
 
 ```java
@@ -62,16 +62,17 @@ Value.of("8080").asLocalDate();                // Optional.empty — same-type o
 
 ## Your own types
 
-Any object becomes a value with `Value.of`, nothing to declare:
+You can turn any object into a value using `Value.of`, except a raw `List`, `Set` or `Map`: these need their own
+factories (see [Collections](collections.md)). You do not need to declare anything:
 
 ```java
 record Point(int x, int y) {}
 Value<Point> point = Value.of(new Point(1, 2));   // BoxedValue<Point>
 ```
 
-A type that `implements CoreValue<T>` _is_ a `Value<T>`: pattern-matched by name, streamed through marshalling without
-`.map(Value::of)`, one allocation instead of two. The one method to implement is `valueType()`, which answers the type's
-descriptor, or `null` when a write must be given one:
+If a type `implements CoreValue<T>`, it is already a `Value<T>`. You can pattern-match it by name and stream it through
+marshalling without using `.map(Value::of)`. This uses one allocation instead of two. You only need to write one method:
+`valueType()`. This method returns the type's descriptor, or `null` if a write must be given one:
 
 ```java
 record Tag(String name) implements CoreValue<Tag> {
@@ -89,10 +90,11 @@ String shown = switch (tag) {
 
 ## The value cache
 
-Built-in values are interned in a process-wide cache under one `ValueCachePolicy`, read once from the
-`zems.value.cache.*` system properties at class initialisation; no call site chooses it. The policy is a deployment knob
-for whoever owns the JVM, like a heap size. Equality is by value and identity is never a contract, so your code does not
-change with the policy.
+The library stores built-in values in a cache for the whole process. It uses one `ValueCachePolicy`. This policy is read
+once from the `zems.value.cache.*` system properties when the class is initialised. You cannot choose the policy at a
+specific code location. The policy is a setting for the person running the JVM, similar to setting the heap size.
+Equality is based on the value and identity is never a contract, so your code will work the same way regardless of the
+policy.
 
 | Preset       | `int.max`           | `long.max`          | `string.max` |
 | ------------ | ------------------- | ------------------- | ------------ |
@@ -101,31 +103,31 @@ change with the policy.
 | `MINIMAL`    | 0                   | 0                   | 0            |
 | `UNBOUNDED`  | `Integer.MAX_VALUE` | `Integer.MAX_VALUE` | unbounded    |
 
-`DISABLED` is the same policy as `MINIMAL`. Select a preset with `-Dzems.value.cache.mode=<preset>` (case does not
-matter); override one bound with `-Dzems.value.cache.int.max=`, `-Dzems.value.cache.long.max=` or
-`-Dzems.value.cache.string.max=` (each accepts `unbounded`). Booleans, bytes, shorts and the empty collections are
-always cached, whatever the policy.
+`DISABLED` works the same as `MINIMAL`. Pick a preset using `-Dzems.value.cache.mode=<preset>` (it does not matter if
+you use upper or lower case). You can change a single limit using `-Dzems.value.cache.int.max=`,
+`-Dzems.value.cache.long.max=`, or `-Dzems.value.cache.string.max=` (you can use `unbounded` for these). Booleans,
+bytes, shorts, and empty collections are always cached, no matter which policy you use.
 
 ## Choosing
 
-**Which marker to produce.** `nullValue()` when "null" was chosen on purpose. `undefined()` when no value was ever
-supplied: configuration overlays and patch or merge flows need "explicitly null" and "never set" to behave differently
-downstream. `unresolved()` for "ask again later, the answer is coming": lazy-loaded fields, pending lookups, references
-not yet dereferenced; a consumer that matches it triggers the resolution and re-reads. `tombstone()` when a slot was
-explicitly removed and that must stay distinct from "never set" or "missed": replicated stores, versioned data, cache
-invalidation. An `ErrorValue` and an `UnsupportedValue` come from the library's own operations;
-[Errors as values](errors-as-values.md) says when to build one yourself.
+**Which marker to produce.** Use `nullValue()` if you chose "null" on purpose. Use `undefined()` if no value was ever
+given. Configuration overlays and patch or merge flows need "explicitly null" and "never set" to behave differently
+downstream. Use `unresolved()` if the answer is coming later. This is for lazy-loaded fields, pending lookups, or
+references not yet dereferenced. If a consumer sees this, it will trigger the resolution and read again. Use
+`tombstone()` when a slot was removed on purpose. This must stay different from "never set" or "missed". This is for
+replicated stores, versioned data, and cache invalidation. `ErrorValue` and `UnsupportedValue` come from the library's
+own operations. Read [Errors as values](errors-as-values.md) to see when to build your own.
 
-**Pattern matching or accessors.** Match when several states take different paths, so the switch stays complete. Use
-`is...()` and `as...()` when one check or one read is all you need.
+**Pattern matching or accessors.** Use pattern matching when different states need different paths. This keeps the
+switch complete. Use `is...()` and `as...()` if you only need one check or one read.
 
-**Your own type.** Do nothing (`BoxedValue`) for everything else. Choose `CoreValue` when the type lives in
-`Map<String, Value<?>>` attribute slots, is pattern-matched in user-facing switches, or streams through marshalling at
-scale.
+**Your own type.** Choose `CoreValue` if the type lives in `Map<String, Value<?>>` attribute slots, is pattern-matched
+in user-facing switches, or moves through large-scale marshalling. For everything else, do nothing (`BoxedValue`).
 
-**The cache.** Leave `DEFAULT` unless you measured. `AGGRESSIVE` for a process that interns many distinct short strings,
-`MINIMAL` for one that creates few values and wants the fixed footprint only, `UNBOUNDED` only where every integer and
-string the process ever creates should be shared. Set it on the JVM command line, not in code.
+**The cache.** Use `DEFAULT` unless you have measured performance. Use `AGGRESSIVE` if your process interns many
+different short strings. Use `MINIMAL` if your process makes few values and you want only the fixed footprint. Use
+`UNBOUNDED` only if you want every integer and string the process ever makes to be shared. Set this on the JVM command
+line, not in your code.
 
-The direction page says why the library's values carry no identity:
+The direction page explains why the library's values carry no identity:
 [Project Valhalla](jdk-directions.md#project-valhalla-values-without-identity).

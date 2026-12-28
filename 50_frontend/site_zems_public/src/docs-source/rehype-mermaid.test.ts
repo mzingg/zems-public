@@ -1,8 +1,9 @@
-/** @jest-environment node */
+// @vitest-environment node
 import rehypeStringify from 'rehype-stringify';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import {unified} from 'unified';
+import {describe, expect, it} from 'vitest';
 import {rehypeMermaid} from '@/docs-source/rehype-mermaid';
 
 function toHtml(markdown: string): string {

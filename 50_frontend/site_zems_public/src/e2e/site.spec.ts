@@ -14,13 +14,64 @@ function firstParagraph(sourcePath: string): string {
   return markdown.split('\n\n')[1].replace(/\s+/g, ' ').trim();
 }
 
+function title(sourcePath: string): string {
+  const markdown = fs.readFileSync(path.join(REPO_ROOT, sourcePath), 'utf8');
+  return /^# (.+)$/m.exec(markdown)![1];
+}
+
 test('landing page shows the suite overview and links every library @Smoke', async ({page}) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle('ZEMS');
-  await expect(page.getByRole('heading', {level: 1, name: 'ZEMS'})).toBeVisible();
+  await expect(page.getByRole('heading', {level: 1, name: title('docs/home.md')})).toBeVisible();
   await expect(page.locator('article a[href="/value"]').first()).toBeVisible();
   await expect(page.getByTestId('footer')).toContainText('Apache License 2.0');
+});
+
+test('opening a key fact closes the one that was open @Smoke', async ({page}) => {
+  await page.goto('/');
+  const keyFacts = page.getByTestId('doc-nav').locator('details.zm-faq');
+
+  await keyFacts.nth(0).locator('summary').click();
+  await expect(keyFacts.nth(0)).toHaveAttribute('open', '');
+  await keyFacts.nth(1).locator('summary').click();
+
+  await expect(keyFacts.nth(1)).toHaveAttribute('open', '');
+  await expect(keyFacts.nth(0)).not.toHaveAttribute('open');
+});
+
+test('an open answer lies beside the rail and is not clipped @Smoke', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.goto('/');
+  const keyFact = page.getByTestId('doc-nav').locator('details.zm-faq').first();
+  await keyFact.locator('summary').click();
+  const panel = keyFact.locator('.zm-faq__panel');
+  await expect(panel).toBeVisible();
+
+  const rail = (await page.getByTestId('doc-nav').boundingBox())!;
+  const box = (await panel.boundingBox())!;
+  const centre = {x: box.x + box.width / 2, y: box.y + box.height / 2};
+  const onTop = await page.evaluate(
+    ({x, y}) => document.elementFromPoint(x, y)?.closest('.zm-faq__panel') !== null,
+    centre
+  );
+
+  expect(onTop).toBe(true);
+  expect(centre.x).toBeGreaterThan(rail.x + rail.width);
+});
+
+test('an open answer stays inside the viewport once the rail is under the content @Smoke', async ({page}) => {
+  await page.setViewportSize({width: 870, height: 900});
+  await page.goto('/');
+  const keyFact = page.getByTestId('doc-nav').locator('details.zm-faq').first();
+  await keyFact.locator('summary').click();
+  const panel = keyFact.locator('.zm-faq__panel');
+  await expect(panel).toBeVisible();
+
+  const box = (await panel.boundingBox())!;
+
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(870);
 });
 
 test('suite setup page renders from docs/setup.md @Smoke', async ({page}) => {
@@ -34,7 +85,7 @@ test('library area shows what it does, its docs and its source @Smoke', async ({
   await page.goto('/value');
 
   await expect(page.getByRole('heading', {level: 1, name: 'ZEMS Value'})).toBeVisible();
-  await expect(page.locator('article')).toContainText(firstParagraph('10_lib/value/README.md'));
+  await expect(page.getByTestId('main')).toContainText(firstParagraph('10_lib/value/README.md'));
   const nav = page.getByTestId('doc-nav');
   await expect(nav.getByText('ZEMS Value', {exact: true})).toBeVisible();
   await expect(nav.locator('a[href="/value/docs"]')).toBeVisible();

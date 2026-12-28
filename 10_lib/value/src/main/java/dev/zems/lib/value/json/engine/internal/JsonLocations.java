@@ -11,7 +11,7 @@ public final class JsonLocations {
 
   /**
    * Renders steps from the document root as a path: {@code $}, then {@code .name} or {@code ["name"]} per member and
-   * {@code [i]} per element; more than 64 steps are elided to the first and the last 32.
+   * {@code [i]} per element. If there are more than 64 steps, they are elided to the first and the last 32.
    *
    * @param steps member names as {@link String}, element indices as {@link Integer}
    */

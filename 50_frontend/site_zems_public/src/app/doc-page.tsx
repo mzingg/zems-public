@@ -1,23 +1,21 @@
-import {DocNav} from '@/app/doc-nav';
-import {JourneySteppers} from '@/app/journey-steppers';
-import {MermaidDiagrams} from '@/app/mermaid-diagrams';
-import {docSite} from '@/app/site-content';
+import {contentMarkup} from '@/app/content-markup';
+import {DocLayout} from '@/app/doc-layout';
+import {HomePage} from '@/app/home-page';
+import {LibraryPage} from '@/app/library-page';
+import {MotivationPage} from '@/app/motivation-page';
+import type {DocSite} from '@/docs-source/site';
 import {pageUrl} from '@/docs-source/sources';
 
-export function DocPage({slug}: {slug: string}) {
-  const site = docSite();
+export function DocPage({site, slug}: {site: DocSite; slug: string}) {
   const page = site.pages.get(slug)!;
+  const library = site.sources.find((source) => source.slug === slug)?.library ?? null;
+  if (slug === '') return <HomePage site={site} />;
+  const content = library === null ? undefined : site.libraries.get(library);
+  if (content && slug === library) return <LibraryPage site={site} content={content} />;
+  if (content?.motivationSlugs.includes(slug)) return <MotivationPage site={site} content={content} slug={slug} />;
   return (
-    <div className="doc-layout">
-      <DocNav groups={site.groups} current={pageUrl(slug)} />
-      <main data-testid="main">
-        <article>
-          <h1>{page.title}</h1>
-          <div dangerouslySetInnerHTML={{__html: page.html}} />
-        </article>
-      </main>
-      <MermaidDiagrams />
-      <JourneySteppers />
-    </div>
+    <DocLayout groups={site.groups} current={pageUrl(slug)} library={library} title={page.title}>
+      <div dangerouslySetInnerHTML={{__html: contentMarkup(page.body)}} />
+    </DocLayout>
   );
 }

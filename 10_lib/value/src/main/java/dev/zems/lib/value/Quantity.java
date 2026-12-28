@@ -5,12 +5,13 @@ import java.util.Objects;
 
 /**
  * An exact, unbounded magnitude with its {@link Unit}, the payload of a
- * {@link dev.zems.lib.value.builtin.MeasurableValue}; money is a quantity in a currency unit.
+ * {@link dev.zems.lib.value.builtin.MeasurableValue}; money is a quantity in a currency unit. Create one with
+ * {@link Value#measurableOf(String)} or {@code Value.of(magnitude, unit)}.
  *
  * <p>
  * Equality is numeric: {@code 5 m} equals {@code 5.0 m}, while each keeps its magnitude as written.
  * {@link #toString()} is the canonical form {@code <magnitude> <unit>} ({@code 9.99 EUR}, {@code 1E+3 m}) that
- * {@link #parse} reads back exactly, scale included.
+ * {@code Value.measurableOf} reads back exactly, scale included.
  */
 public final class Quantity {
 
@@ -28,13 +29,7 @@ public final class Quantity {
     return new Quantity(magnitude, unit);
   }
 
-  /**
-   * Parses the canonical form: a decimal magnitude, exactly one space and a unit expression.
-   *
-   * @throws IllegalArgumentException on null or blank text, a missing or extra space, a magnitude that is not a decimal
-   *     number, an unknown unit symbol or currency code, or a malformed unit expression; the message names the text
-   */
-  public static Quantity parse(String text) {
+  static Quantity parse(String text) {
     if (text == null || text.isBlank()) {
       throw new IllegalArgumentException("Quantity text must not be null or empty");
     }
@@ -66,6 +61,27 @@ public final class Quantity {
 
   public Unit unit() {
     return unit;
+  }
+
+  boolean isSameAmountAs(Quantity other) {
+    Unit.Resolved mine = unit.resolved();
+    Unit.Resolved theirs = other.unit.resolved();
+    if (!mine.exponents().equals(theirs.exponents()) || magnitude.signum() != other.magnitude.signum()) {
+      return false;
+    }
+    if (magnitude.signum() == 0) {
+      return true;
+    }
+    ExactFactor quotient = mine
+      .factor()
+      .times(ExactFactor.TEN.pow(-((long) magnitude.scale())))
+      .times(
+        theirs
+          .factor()
+          .times(ExactFactor.TEN.pow(-((long) other.magnitude.scale())))
+          .pow(-1)
+      );
+    return quotient.isQuotientOf(other.magnitude.unscaledValue().abs(), magnitude.unscaledValue().abs());
   }
 
   /** The canonical form, such as {@code 4.50 EUR/kg}. */

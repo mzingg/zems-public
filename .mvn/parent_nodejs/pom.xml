@@ -18,15 +18,21 @@
 
   <name>ZEMS (mvn) | NodeJs Parent Module</name>
 
+  <properties>
+    <!-- A module whose dependencies another module installs and audits for it (a member of an npm workspace) sets this
+         to true and skips both. -->
+    <npm.workspace.member>false</npm.workspace.member>
+  </properties>
+
   <build>
     <pluginManagement>
       <plugins>
         <plugin>
           <groupId>com.github.eirslett</groupId>
           <artifactId>frontend-maven-plugin</artifactId>
-          <!-- Since 2.0.2 the plugin logs the npm child process's stderr at ERROR. Jest and Playwright write their
-               normal report there, so the `test` and `verify:smoke` scripts in every frontend package.json end in
-               `2>&1` to keep a green run free of [ERROR] lines. See GOTCHAS.md. -->
+          <!-- Since 2.0.2 the plugin logs the npm child process's stderr at ERROR. Playwright writes a notice there on
+               every run, so the `test` and `verify:smoke` scripts in every frontend package.json end in `2>&1` to
+               keep a green run free of [ERROR] lines. See GOTCHAS.md. -->
           <version>2.0.2</version>
           <executions>
             <!-- Dependencies must exist before any other npm step. -->
@@ -38,6 +44,7 @@
               <phase>initialize</phase>
               <configuration>
                 <arguments>install</arguments>
+                <skip>${npm.workspace.member}</skip>
               </configuration>
             </execution>
             <!-- Unit tests run before packaging, like Java surefire. -->
@@ -98,6 +105,7 @@
               <phase>none</phase>
               <configuration>
                 <arguments>exec -- node ${maven.multiModuleProjectDirectory}/.mvn/parent_nodejs/npm-audit.mjs --audit-level=moderate</arguments>
+                <skip>${npm.workspace.member}</skip>
               </configuration>
             </execution>
           </executions>
@@ -105,7 +113,6 @@
             <installDirectory>${tools.dir}</installDirectory>
             <environmentVariables>
               <CI>true</CI>
-              <NEXT_TELEMETRY_DISABLED>1</NEXT_TELEMETRY_DISABLED>
             </environmentVariables>
           </configuration>
         </plugin>

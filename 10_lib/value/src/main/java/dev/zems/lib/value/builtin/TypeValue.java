@@ -9,7 +9,7 @@ import java.util.Objects;
  * A symbolic Java type name and nothing else: no {@code Class}, no binding, no lookup handle.
  *
  * <p>
- * The name is never resolved to a {@code Class}; no path that builds, reads, writes or unboxes one touches a class
+ * The name is never resolved to a {@code Class}. No path that builds, reads, writes or unboxes one touches a class
  * loader, so a name read off the wire is as safe as any other string. {@code Value.typeOf(Class)} and
  * {@code Value.typeOf(String)} produce indistinguishable values: equality, hash and wire form are the name alone.
  */

@@ -1,8 +1,8 @@
 // npm audit with an allowlist.
 //
-// Runs `npm audit --json` in the current module and fails on any advisory at or above the given level, except those
-// whose GitHub advisory (GHSA) ID is listed in npm-audit-allowlist.json next to this script. npm has no native way to
-// ignore one advisory, and a third-party audit wrapper would add a dependency for a short filter.
+// Runs `npm audit --json` in the current module and fails on any advisory at or above the given level. It skips an
+// advisory whose GitHub advisory (GHSA) ID is listed in npm-audit-allowlist.json next to this script. There is no
+// native way in npm to ignore one advisory, and a third-party audit wrapper would add a dependency for a short filter.
 //
 // Usage (from the module directory, as the npm_audit execution in pom.xml runs it):
 //   npm exec -- node <repo>/.mvn/parent_nodejs/npm-audit.mjs --audit-level=moderate
@@ -39,7 +39,7 @@ if (report.error) {
   process.exit(2);
 }
 
-// Only object entries in `via` are advisories; string entries just name the vulnerable dependency they come through.
+// Only object entries in `via` are advisories; string entries name the vulnerable dependency they come through.
 const advisories = new Map();
 for (const vuln of Object.values(report.vulnerabilities ?? {})) {
   for (const via of vuln.via) {

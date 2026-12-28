@@ -9,9 +9,9 @@ import java.util.Objects;
 
 /**
  * Immutable {@link Map} wrapper that keeps the source's iteration order. A non-null {@code valueDescriptor} (typically
- * a {@code TypeDescriptor.oneOf(...)}) pins the value descriptor so a map with mixed value types can be written without
- * an explicit descriptor; when it is {@code null} the descriptor is inferred from the values. The key descriptor is
- * always inferred from the key class. Equality is by entries only.
+ * a {@code TypeDescriptor.oneOf(...)}) pins the value descriptor. This allows a map with mixed value types to be
+ * written without an explicit descriptor. When it is {@code null}, the descriptor is inferred from the values. The key
+ * descriptor is always inferred from the key class. Equality is by entries only.
  */
 public record MapValue<K, V>(
   Map<K, Value<V>> entries,

@@ -1,4 +1,5 @@
-/** @jest-environment node */
+// @vitest-environment node
+import {describe, expect, it} from 'vitest';
 import {llmsTxt} from '@/docs-source/llms-txt';
 import type {NavGroup} from '@/docs-source/navigation';
 

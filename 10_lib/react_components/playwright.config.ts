@@ -1,0 +1,45 @@
+import {defineConfig, devices} from '@playwright/test';
+
+const LOCAL_BASE_URL = 'http://127.0.0.1:40204';
+
+export default defineConfig({
+  outputDir: './target/playwright-results',
+  testDir: './src/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: [
+    ['html', {open: 'never', outputFolder: './target/playwright-report'}],
+    ['dot'],
+    ['blob', {outputFile: `../../80_ops/var/e2e-reports-for-merge/report-react_components.zip`}],
+  ],
+  use: {
+    baseURL: process.env.E2E_BASE_URL || LOCAL_BASE_URL,
+    trace: 'on-first-retry',
+    testIdAttribute: 'data-testid',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: {...devices['Desktop Chrome']},
+    },
+    {
+      name: 'firefox',
+      use: {...devices['Desktop Firefox']},
+    },
+    ...(process.platform === 'darwin'
+      ? [
+          {
+            name: 'webkit',
+            use: {...devices['Desktop Safari']},
+          },
+        ]
+      : []),
+  ],
+  webServer: {
+    command: 'npm run dev',
+    url: LOCAL_BASE_URL,
+    reuseExistingServer: !process.env.CI,
+  },
+});

@@ -1,10 +1,10 @@
 # JSON Documents
 
-For JSON that is data rather than a typed record graph — a thread dump, a GeoJSON file, a benchmark result —
-`Value.parseJson` parses strict RFC 8259 text into a `Value<JsonValue>`: one JSON document value, read like any other
-value. Nothing here throws on data. A parse error is an `ErrorValue` naming the line and column, a JSON `null` is
-`Value.nullValue()`, and `navigate()` walks members and elements, carrying the first failure, with its path and
-location, to the exit:
+Use `Value.parseJson` for JSON that is data rather than a typed record graph, such as a thread dump, a GeoJSON file, or
+a benchmark result. It turns strict RFC 8259 text into a `Value<JsonValue>`. This is one JSON document value, and you
+read it like any other value. Nothing here throws on data. If there is a parse error, it returns an `ErrorValue` with
+the line and column. A JSON `null` becomes `Value.nullValue()`. You can use `navigate()` to move through members and
+elements. It carries the first failure, with its path and location, to the exit:
 
 ```java
 Value<JsonValue> root = Value.parseJson("""
@@ -27,8 +27,8 @@ Value.parseJson("{\"a\": 1,}");
 
 ## Numbers keep their text
 
-Numbers convert through `convertTo` like every other value: losslessly per value, decided on the digits, and at once
-however large the exponent:
+Numbers use `convertTo` like other values. The conversion is lossless for each value, and the digits decide this. It
+answers at once, however large the exponent is:
 
 ```java
 Navigator numbers = Value.parseJson("[123.0, 345.6, 1e999999999999, 3.14159265358979323846]").navigate();
@@ -45,10 +45,10 @@ numbers.get(3).value().toString();           // 3.14159265358979323846 — the t
 
 ## Building a document
 
-Documents build through one overloaded `Value.jsonOf`, which takes only `Value<JsonValue>` members — a member that is
-not JSON does not compile — and never parses a `String`: `jsonOf("1815")` is the JSON string `"1815"`. Built and parsed
-documents compare by value (numbers numerically, objects in any member order) and emit in member order; `JsonText` gives
-the indented form:
+Use the overloaded `Value.jsonOf` to build documents. It only accepts `Value<JsonValue>` members. A member that is not
+JSON does not compile, and `jsonOf` never parses a `String`. For example, `jsonOf("1815")` creates the JSON string
+`"1815"`. Built and parsed documents are compared by value. Numbers are compared numerically, and objects are compared
+regardless of member order. They are output in member order. Use `JsonText` to get the indented version:
 
 ```java
 var members = new LinkedHashMap<String, Value<JsonValue>>();
@@ -66,9 +66,10 @@ Value.jsonOf("1815").equals(Value.jsonOf(1815));  // false — "1815" is the JSO
 
 ## The kind at compile time
 
-`navigate()` is the way in for structure. When a caller wants the kind at compile time, JSON is one record branch of the
-sealed `Value` family whose component is the engine value, so a record pattern with a nested engine pattern reaches any
-kind in one step, and `unbox()` answers the engine value itself; nothing is copied or wrapped per level:
+Use `navigate()` to get into the structure. JSON is one record branch of the sealed `Value` family, and its component is
+the engine value. If you need to know the kind at compile time, you can use a record pattern with a nested engine
+pattern to reach any kind in one step. Use `unbox()` to get the engine value itself. Nothing is copied or wrapped at
+each level:
 
 ```java
 String kind = switch (doc) {
@@ -87,21 +88,21 @@ Value.urlOf("https://zems.dev").navigate().get("host").value();  // UnsupportedV
 
 ## Choosing
 
-**`Value.parseJson` or `ValueIo`.** `parseJson` when the JSON is data you read by path and convert leaf by leaf: a file
-from another tool, a payload whose shape you do not own. `ValueIo` when the JSON is the wire form of your own records,
-typed by a descriptor and read back as the record ([Marshalling with ValueIo](marshalling.md)). The two are different
-parsers with different jobs.
+**`Value.parseJson` or `ValueIo`.** Use `parseJson` when the JSON is data that you read by path and convert leaf by
+leaf. This can be a file from another tool, or a payload whose shape you do not own. Use `ValueIo` when the JSON is the
+wire form of your own records. A descriptor gives it its type, and it is read back as the record
+([Marshalling with ValueIo](marshalling.md)). These are two different parsers with different jobs.
 
-**`navigate()`, a record pattern or `unbox()`.** `navigate()` for a path into the structure that may fail anywhere: it
-carries the first failure to the exit, with path, line and column, and nothing throws. A record pattern
-(`case JsonDocumentValue(JsonObject o)`) when the kind must be known at compile time. `unbox()` when you hand the engine
-value to code written against the engine's own API; its accessors throw on a missing member or a kind mismatch, as the
-JDK's will.
+**`navigate()`, a record pattern, or `unbox()`.** Use `navigate()` to follow a path into the structure that may fail
+anywhere. It carries the first failure to the exit, with path, line, and column. Nothing throws. Use a record pattern
+(`case JsonDocumentValue(JsonObject o)`) if the kind must be known at compile time. Use `unbox()` when you pass the
+engine value to code that uses this engine's own API. The accessors of the engine value throw if a member is missing or
+the kind is wrong, like the JDK's will.
 
-**Strings and numbers.** `jsonOf(String)` always builds a JSON string, so `jsonOf("1815")` can never be read as a
-number; build a number from a `long`, `double`, `BigInteger` or `BigDecimal`. Read a number with `convertTo` and the
-target you mean: `Integer.class` refuses a fraction or an overflow, `BigDecimal.class` keeps every digit, `Double.class`
-gives the nearest double.
+**Strings and numbers.** `jsonOf(String)` always makes a JSON string, so `jsonOf("1815")` will always be a string and
+never a number. To make a number, use a `long`, `double`, `BigInteger`, or `BigDecimal`. To read a number, use
+`convertTo` with the type you want. `Integer.class` refuses a fraction or an overflow. `BigDecimal.class` keeps every
+digit. `Double.class` gives you the closest double value.
 
-The engine mirrors the JDK's Simple JSON API; the direction page says what the swap will mean for your imports:
+The engine mirrors the JDK's Simple JSON API. Check the direction page to see what the swap will mean for your imports:
 [Simple JSON API](jdk-directions.md#simple-json-api-a-mirror-of-its-surface).

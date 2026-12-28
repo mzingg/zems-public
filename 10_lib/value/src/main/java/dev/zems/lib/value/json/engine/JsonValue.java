@@ -12,7 +12,7 @@ import java.util.Optional;
  * <p>Values are immutable and safe to share between threads without synchronisation. They have no value equality:
  * {@code equals} and {@code hashCode} are those of {@link Object}, so two documents are compared through
  * {@link #toString()} or their contents. Every conversion or access that does not fit the value throws
- * {@link JsonValueException}; for a parsed value the message names its path from the document root and its line and
+ * {@link JsonValueException}. For a parsed value, the message names its path from the document root and its line and
  * column in the parsed text.
  */
 public sealed interface JsonValue permits JsonString, JsonNumber, JsonObject, JsonArray, JsonBoolean, JsonNull {

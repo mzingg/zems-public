@@ -1,6 +1,6 @@
 import type {List, PhrasingContent, Root, RootContent} from 'mdast';
 import {SKIP, visit} from 'unist-util-visit';
-import {parseMarkdown} from './links.ts';
+import {parseMarkdown} from '@/docs-source/links';
 
 export type StageField = {name: string; text: string; steps: string[]};
 export type Gate = {name: string; checks: string; decision: string};
@@ -9,6 +9,8 @@ export type Journey = {states: string[]; gates: Gate[]};
 const FIELD = /^([A-Z][A-Za-z ]*?):(?:\s+(.*))?$/;
 const STEP = /^\d+\.\s+(.*)$/;
 const GATE = /^--\s+(.*)$/;
+const DETAILS_START = /^<details>\s*<summary>([^<]*)<\/summary>$/;
+const DETAILS_END = '</details>';
 const GATE_FORM = '"-- gate | checks | human decision"';
 
 function nonEmptyLines(text: string): string[] {
@@ -127,6 +129,30 @@ function journeyNode(journey: Journey): RootContent {
     ];
   });
   return element({hName: 'ol', hProperties: {className: ['journey'], dataJourney: JSON.stringify(journey)}}, items);
+}
+
+/**
+ * Replaces every `<details>` with a plain-text `<summary>` and the markdown up to its `</details>` by a disclosure, in
+ * place. Every other raw HTML stays as it is and does not reach the page.
+ *
+ * @throws Error when a `<details>` is not closed on the same level; `where` names the source in the message
+ */
+export function expandDetails(tree: Root, where: string): void {
+  for (let start = 0; start < tree.children.length; start++) {
+    const opening = tree.children[start];
+    const summary = opening.type === 'html' ? DETAILS_START.exec(opening.value.trim())?.[1].trim() : undefined;
+    if (summary === undefined) continue;
+    const end = tree.children.findIndex(
+      (node, index) => index > start && node.type === 'html' && node.value.trim() === DETAILS_END
+    );
+    if (end < 0) throw new Error(`${where}: the details block '${summary}' has no ${DETAILS_END} line of its own`);
+    const content = tree.children.slice(start + 1, end);
+    const disclosure = element({hName: 'details', hProperties: {className: ['disclosure']}}, [
+      element({hName: 'summary'}, [text(summary)]),
+      ...content,
+    ]);
+    tree.children.splice(start, end - start + 1, disclosure);
+  }
 }
 
 /**

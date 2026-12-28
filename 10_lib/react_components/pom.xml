@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="http://maven.apache.org/POM/4.0.0"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.zems.mvn</groupId>
+    <artifactId>parent_nodejs</artifactId>
+    <version>${revision}</version>
+    <relativePath>../../.mvn/parent_nodejs</relativePath>
+  </parent>
+
+  <groupId>dev.zems.frontend-package</groupId>
+  <artifactId>react_components</artifactId>
+  <packaging>pom</packaging>
+
+  <name>ZEMS (lib) | React Components</name>
+
+  <properties>
+    <!-- Installed and audited with the npm workspace in the root package.json (see .mvn/npm_workspace). -->
+    <npm.workspace.member>true</npm.workspace.member>
+  </properties>
+
+  <dependencies>
+    <!-- The workspace install must finish before this module builds. -->
+    <dependency>
+      <groupId>dev.zems.mvn</groupId>
+      <artifactId>npm_workspace</artifactId>
+      <version>${revision}</version>
+      <type>pom</type>
+    </dependency>
+  </dependencies>
+
+</project>

@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Tag;
  * byte-level fixture, or integration scenario across multiple production classes.
  *
  * <p>
- * Each journey test points at one issue and one acceptance bullet under {@code 95_changes/}: {@link #speakingId()} is
- * the issue file name without {@code .issue.md}, {@link #acceptance()} the {@code [id]} marker on one of its
+ * Each journey test points at one issue and one acceptance bullet under {@code 95_changes/}. {@link #speakingId()} is
+ * the issue file name without {@code .issue.md}, and {@link #acceptance()} is the {@code [id]} marker on one of its
  * {@code ## Acceptance} bullets. The issue linter checks the link in both directions. Filter with
  * {@code mvn test -Dgroups=journey}.
  */

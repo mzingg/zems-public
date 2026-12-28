@@ -60,7 +60,7 @@ echo "Pre-commit checks:"
 # 1b. Refuse generated/build output. .gitignore already covers these, so reaching
 #     here means someone forced the add (git add -f) — which is how junk actually
 #     lands in a repo that is otherwise clean.
-STAGED_JUNK=$(echo "$STAGED_FILES" | grep -E '(^|/)(target|node_modules|dist|\.next|\.swc)/|\.flattened-pom\.xml$|\.log$|^result(-|$)' || true)
+STAGED_JUNK=$(echo "$STAGED_FILES" | grep -E '(^|/)(target|node_modules|dist)/|\.flattened-pom\.xml$|\.log$|^result(-|$)' || true)
 if [ -n "$STAGED_JUNK" ]; then
   echo "  [FAIL] no generated files staged"
   echo
@@ -77,6 +77,22 @@ echo "  [ OK ] no generated files staged"
 echo "  formatter: $(prettier-banner)"
 step_treefmt() { echo "$STAGED_FILES" | xargs treefmt --; }
 run_step "treefmt" step_treefmt
+
+# 2b. Refuse unwanted style in new or changed lines of public texts. The public mirror
+#     has this hook but not the checker.
+if [ -f "$REPO_ROOT/80_ops/prose_style/check.py" ]; then
+  step_prose_style() {
+    cd "$REPO_ROOT" && echo "$STAGED_FILES" |
+      xargs -d '\n' python3 80_ops/prose_style/check.py --changed --public
+  }
+  if ! run_step "prose style" step_prose_style; then
+    echo
+    echo "Fix the sentences above by hand, or run"
+    echo "  python3 80_ops/prose_style/fix.py --changed <file>"
+    echo "Rerun with 'git commit --no-verify' only if the failure is unrelated."
+    exit 1
+  fi
+fi
 
 # 3. Run the commitGate profile from the root when Java or frontend files
 #    are staged. The profile bundles checkstyle, PMD, and npm run lint, then
@@ -117,6 +133,65 @@ if [ -n "$STAGED_TRACKER_FILES" ]; then
     echo
     echo "Pre-commit verification failed."
     echo "Fix the issue-file violations above, or rerun with 'git commit --no-verify' to bypass."
+    exit 1
+  fi
+fi
+
+# 3c. Run the tracker-script unittests when a script under
+#     .claude/skills/issue-tracker/scripts/ is staged.
+STAGED_TRACKER_SCRIPTS=$(echo "$STAGED_FILES" | grep -E '^\.claude/skills/issue-tracker/scripts/.*\.py$' || true)
+if [ -n "$STAGED_TRACKER_SCRIPTS" ]; then
+  step_tracker_script_tests() {
+    cd "$REPO_ROOT" && python3 -m unittest discover -s .claude/skills/issue-tracker/scripts -p 'test_*.py'
+  }
+  if ! run_step "issue-tracker script tests" step_tracker_script_tests; then
+    echo
+    echo "Pre-commit verification failed."
+    echo "Fix the failing tracker-script tests above, or rerun with 'git commit --no-verify' to bypass."
+    exit 1
+  fi
+fi
+
+# 3d. Run the token-ledger unittests when a script under 80_ops/token_ledger/ is
+#     staged. ledger.jsonl alone does not trigger them, so a retro commit stays fast.
+STAGED_LEDGER_SCRIPTS=$(echo "$STAGED_FILES" | grep -E '^80_ops/token_ledger/.*\.py$' || true)
+if [ -n "$STAGED_LEDGER_SCRIPTS" ]; then
+  step_token_ledger_tests() {
+    cd "$REPO_ROOT" && python3 -m unittest discover -s 80_ops/token_ledger -p 'test_*.py'
+  }
+  if ! run_step "token-ledger tests" step_token_ledger_tests; then
+    echo
+    echo "Pre-commit verification failed."
+    echo "Fix the failing token-ledger tests above, or rerun with 'git commit --no-verify' to bypass."
+    exit 1
+  fi
+fi
+
+# 3e. Run the prose-style unittests when a script or a TOML file under
+#     80_ops/prose_style/ is staged.
+STAGED_PROSE_STYLE=$(echo "$STAGED_FILES" | grep -E '^80_ops/prose_style/.*\.(py|toml)$' || true)
+if [ -n "$STAGED_PROSE_STYLE" ]; then
+  step_prose_style_tests() {
+    cd "$REPO_ROOT" && python3 -m unittest discover -s 80_ops/prose_style -p 'test_*.py'
+  }
+  if ! run_step "prose-style tests" step_prose_style_tests; then
+    echo
+    echo "Pre-commit verification failed."
+    echo "Fix the failing prose-style tests above, or rerun with 'git commit --no-verify' to bypass."
+    exit 1
+  fi
+fi
+
+# 3f. Run the promote unittests when a script under 80_ops/promote/ is staged.
+STAGED_PROMOTE_SCRIPTS=$(echo "$STAGED_FILES" | grep -E '^80_ops/promote/.*\.py$' || true)
+if [ -n "$STAGED_PROMOTE_SCRIPTS" ]; then
+  step_promote_tests() {
+    cd "$REPO_ROOT" && python3 -m unittest discover -s 80_ops/promote -p 'test_*.py'
+  }
+  if ! run_step "promote tests" step_promote_tests; then
+    echo
+    echo "Pre-commit verification failed."
+    echo "Fix the failing promote tests above, or rerun with 'git commit --no-verify' to bypass."
     exit 1
   fi
 fi

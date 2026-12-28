@@ -185,7 +185,7 @@ final class StructuralConversion {
     );
   }
 
-  // A wide component (Object, a type variable) may still hold a collection at runtime; Value.of would refuse it and a
+  // A wide component (Object, a type variable) may still hold a collection at runtime. Value.of would refuse it, and a
   // boxed collection handed to a constructor would carry unconverted elements.
   private static boolean isCollection(Object value) {
     return value instanceof Collection<?> || value instanceof Map<?, ?>;

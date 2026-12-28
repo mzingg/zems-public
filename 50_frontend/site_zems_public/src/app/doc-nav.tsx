@@ -1,22 +1,36 @@
+import {SideNav} from '@zems/react-components';
 import type {NavGroup} from '@/docs-source/navigation';
+import type {ReactNode} from 'react';
+import {railColours} from '@/app/library-colours';
 
-export function DocNav({groups, current}: {groups: NavGroup[]; current: string}) {
+type DocNavProps = {groups: NavGroup[]; current: string; library?: string | null; top?: ReactNode};
+
+export function DocNav({groups, current, library = null, top}: DocNavProps) {
+  const isCurrent = (item: NavGroup['items'][number]) => !item.external && item.href === current;
+  const holding = groups.findIndex((group) => group.items.some(isCurrent));
+  const open = Math.max(holding, 0);
   return (
-    <nav className="doc-nav" data-testid="doc-nav">
-      {groups.map((group) => (
-        <section key={group.label}>
-          <h2>{group.label}</h2>
-          <ul>
-            {group.items.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} aria-current={!item.external && item.href === current ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
+    <div
+      className="site-rail"
+      data-testid="doc-nav"
+      data-library={library ?? undefined}
+      style={library ? railColours(library) : undefined}
+    >
+      {top}
+      <SideNav
+        label="Documentation"
+        home={library === null}
+        groups={[
+          {
+            label: 'Documentation',
+            entries: groups.map((group, index) => ({
+              label: group.label,
+              open: index === open,
+              links: group.items.map((item) => ({label: item.label, href: item.href, current: isCurrent(item)})),
+            })),
+          },
+        ]}
+      />
+    </div>
   );
 }

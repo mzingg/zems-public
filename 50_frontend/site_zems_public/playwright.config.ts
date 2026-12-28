@@ -28,8 +28,6 @@ export default defineConfig({
       name: 'firefox',
       use: {...devices['Desktop Firefox']},
     },
-    // WebKit is gated to macOS — Linux runs would need version-pinned library
-    // overrides for the downloaded WebKit build (see flake.nix:playwrightRuntimeLibs).
     ...(process.platform === 'darwin'
       ? [
           {

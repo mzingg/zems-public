@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "target/dist",
+    "rootDir": "src"
+  },
+  "include": ["src/index.ts", "src/enhance/enhance.ts", "src/virtual-modules.d.ts"],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test-setup.ts",
+    "src/test-support",
+    "src/e2e",
+    "src/tokens",
+    "src/styles"
+  ]
+}

@@ -1,7 +1,7 @@
 # Errors as Values
 
-Every parser and factory returns a `Value<T>`. Invalid input becomes an `ErrorValue<T>` that carries its cause along, so
-error handling happens where you _use_ the value, not where you parsed it:
+Every parser and factory returns a `Value<T>`. If the input is bad, it returns an `ErrorValue<T>`. This value holds the
+cause of the error. This way, you handle errors when you _use_ the value, not when you first parse it:
 
 ```java
 Value<LocalDate> when = Value.localDateOf("2026-13-99");   // ErrorValue<LocalDate>
@@ -12,8 +12,9 @@ when.asLocalDate();                                        // Optional.empty
 
 ## Null is a state you spell
 
-A typed factory asserts a type, so a null reference there is a caller bug and becomes an `ErrorValue`. The generic entry
-boxes heterogeneous data, where a null reference is legitimate data. `ofNullable` always reads null as the null state:
+A typed factory asserts a specific type. A null reference there is a bug by the caller. This becomes an `ErrorValue`.
+The generic entry boxes different kinds of data. There, a null reference is legitimate data. `ofNullable` always treats
+null as the null state:
 
 ```java
 Value<String> text = Value.of((String) null);        // ErrorValue — the typed overload asserts a String
@@ -23,8 +24,8 @@ Value<String> maybe = Value.ofNullable((String) null); // NullValue — null is 
 
 ## Building an error yourself
 
-`Value.errorOf` and `Value.errorMessage` are the error constructors. Both name the expected type, so a consumer can
-still tell what the slot was meant to hold:
+Use `Value.errorOf` and `Value.errorMessage` to create errors. Both methods name the expected type. This helps a
+consumer know what kind of data the slot was supposed to hold:
 
 ```java
 Value<Integer> failed = Value.errorOf(new IllegalStateException("quota exceeded"), Integer.class);
@@ -35,9 +36,9 @@ failed.equals(refused);                              // true — equality is by 
 
 ## Unsupported: the request, not the value
 
-An `UnsupportedValue` says the request cannot be served: a type pair with no conversion, an operation the value does not
-have. Retrying with other data is pointless. It is not an error: `error()` is empty and `onError` never fires, while
-`recover` applies to it:
+An `UnsupportedValue` means the request cannot be served. For example, no conversion exists for the type pair, or the
+value does not have the operation. Trying again with different data will not help. It is not an error: `error()` is
+empty, `onError` never runs, but `recover` still works:
 
 ```java
 Value<Integer> cannot = Value.of(UUID.randomUUID()).convertTo(Integer.class);
@@ -49,15 +50,17 @@ cannot.recover(0);                                   // Value.of(0) — recover 
 
 ## Choosing
 
-**`ErrorValue` or `UnsupportedValue`.** An `ErrorValue` says _this value_ was refused: bad text, a lossy conversion, a
-failed lookup; another value may pass. An `UnsupportedValue` says _the request_ cannot be served; take another path.
-Build the first with `Value.errorOf(throwable, Type.class)` when you hold the cause, or
-`Value.errorMessage(text, Type.class)` when a message is all there is; build the second with
-`Value.unsupported(reason, Type.class)`. All three refuse null or blank input with an `IllegalArgumentException`: a
-missing reason is a programming bug, not data.
+**`ErrorValue` or `UnsupportedValue`.** An `ErrorValue` means _this value_ was refused. This happens if the text is bad,
+a conversion would lose data, or a lookup failed. Another value might still work. An `UnsupportedValue` means _the
+request_ cannot be served. In this case, take a different path.
 
-**Which null.** `Value.ofNullable(x)` whenever null is possible and means "null". `Value.of((Object) null)` is null too,
-but only through the generic entry; the typed overloads make a null reference an `ErrorValue`, because the static type
-promised a value.
+To make an `ErrorValue`, use `Value.errorOf(throwable, Type.class)` if you have the cause. Use
+`Value.errorMessage(text, Type.class)` if you only have a text message. To make an `UnsupportedValue`, use
+`Value.unsupported(reason, Type.class)`. All three methods will throw an `IllegalArgumentException` if the input is null
+or blank. A missing reason is a bug in the code, not a problem with the data.
 
-Recovering from either state is the subject of [Transform and recover](transform-and-recover.md).
+**Which null.** Use `Value.ofNullable(x)` if null is possible and means "null". `Value.of((Object) null)` also results
+in null, but only through the generic entry. The typed overloads will turn a null reference into an `ErrorValue` because
+the static type promised a value would be there.
+
+You can learn how to recover from both states in [Transform and recover](transform-and-recover.md).

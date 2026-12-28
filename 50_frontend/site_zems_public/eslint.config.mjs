@@ -1,14 +1,9 @@
-import nextConfig from 'eslint-config-next';
-import coreWebVitals from 'eslint-config-next/core-web-vitals';
-import typescript from 'eslint-config-next/typescript';
+import {defineConfig, globalIgnores} from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
+import tseslint from 'typescript-eslint';
 
-const eslintConfig = [
-  {
-    ignores: ['target/**', 'node_modules/**', '.next/**'],
-  },
-  ...nextConfig,
-  ...coreWebVitals,
-  ...typescript,
-];
-
-export default eslintConfig;
+export default defineConfig(
+  globalIgnores(['target/**', 'node_modules/**']),
+  tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended
+);

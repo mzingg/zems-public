@@ -588,8 +588,8 @@ final class ValueParsers {
     return d.stripTrailingZeros().scale() > 0;
   }
 
-  // Decides on the digit count before the exponent is expanded, whose cost follows the exponent; long arithmetic,
-  // because precision minus scale overflows an int at the edge of the scale range.
+  // Decides on the digit count before the exponent is expanded, because the cost of expanding follows the exponent. The
+  // arithmetic is long because precision minus scale overflows an int at the edge of the scale range.
   private static long wholeDigits(BigDecimal d) {
     return (long) d.precision() - d.scale();
   }

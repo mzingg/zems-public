@@ -1,4 +1,5 @@
-/** @jest-environment node */
+// @vitest-environment node
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {BrokenDocLinkError, headingIndex, type HeadingIndex} from '@/docs-source/links';
 import {renderPage} from '@/docs-source/render';
 import {collectSources, type DocSource} from '@/docs-source/sources';

@@ -14,7 +14,8 @@ import java.util.function.Function;
  * Describes a scalar (non-collection) Java type. May be wired with read/write logic or carry only type metadata (in
  * which case {@link #read}/{@link #write} throw). A descriptor with a tolerant text parse, such as
  * {@link BuiltinTypeDescriptors#QUANTITY}, answers an {@code ErrorValue} for bad text wherever a read yields a
- * {@link Value} (a top-level read, a list or set element, a map value) and throws in raw positions.
+ * {@link Value}. Such a read is a top-level read, a list or set element, or a map value. In raw positions, the
+ * descriptor throws.
  */
 public final class ScalarTypeDescriptor<T> implements TypeDescriptor<T> {
 

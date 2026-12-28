@@ -117,8 +117,8 @@ public abstract class AbstractStateReader implements StateReader {
   }
 
   /**
-   * True while at least one more top-level record can be read: in FRAMED mode until the one record has been read, in
-   * STREAMING mode as long as {@link #doHasMoreRecords()} sees more input.
+   * True while at least one more top-level record can be read. In FRAMED mode, that is until the one record has been
+   * read. In STREAMING mode, it is as long as {@link #doHasMoreRecords()} sees more input.
    */
   public final boolean hasMoreRecords() {
     requireOpen();

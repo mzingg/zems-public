@@ -6,7 +6,7 @@
   2. Sign off your commits (DCO): `git commit -s`. See CONTRIBUTING.md.
 -->
 
-## What this changes
+## Summary of changes
 
 <!-- A short description of the change and why. Link any related issue (e.g. "Fixes #123"). -->
 

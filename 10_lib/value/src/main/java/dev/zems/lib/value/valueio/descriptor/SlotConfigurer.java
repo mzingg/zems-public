@@ -20,14 +20,20 @@ public final class SlotConfigurer<T> {
     this.descriptor = source.descriptor();
   }
 
-  /** Alternate wire names accepted on read; the primary name is tried first, then the aliases in order. */
+  /**
+   * Other names tried on read after the primary name, in order. Both formats read an ordinary slot by its id. An alias
+   * therefore has an effect only in JSON and only if it is a reserved name, which starts with {@code $} or {@code __}.
+   */
   public SlotConfigurer<T> aliases(String... aliases) {
     Objects.requireNonNull(aliases, "aliases must not be null");
     this.aliases = List.copyOf(Arrays.asList(aliases));
     return this;
   }
 
-  /** Makes the slot optional, read as {@code defaultValue} when no name matches; {@code null} makes it required. */
+  /**
+   * Makes the slot optional, read as {@code defaultValue} when the wire does not have it; {@code null} makes it
+   * required.
+   */
   public SlotConfigurer<T> defaultValue(T defaultValue) {
     this.defaultValue = defaultValue;
     return this;

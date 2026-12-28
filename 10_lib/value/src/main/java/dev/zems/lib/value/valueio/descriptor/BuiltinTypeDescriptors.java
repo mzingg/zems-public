@@ -1,5 +1,6 @@
 package dev.zems.lib.value.valueio.descriptor;
 
+import dev.zems.lib.value.ErrorValue;
 import dev.zems.lib.value.Quantity;
 import dev.zems.lib.value.TypeName;
 import dev.zems.lib.value.Value;
@@ -157,7 +158,7 @@ public final class BuiltinTypeDescriptors {
   public static final TypeDescriptor<TypeName> TYPE_NAME = stringly(TypeName.class, TypeName::new);
 
   /** A version of any dialect, written in its dialect-qualified form ({@code semver:1.0.0}). */
-  public static final TypeDescriptor<Version> VERSION = stringly(Version.class, Version::parseQualified);
+  public static final TypeDescriptor<Version> VERSION = stringly(Version.class, BuiltinTypeDescriptors::versionFrom);
 
   /** A SemVer version; reading another dialect's version throws {@link IllegalStateException}. */
   public static final TypeDescriptor<Version> VERSION_SEMVER = versionOf(VersionDialect.SEMVER);
@@ -174,7 +175,7 @@ public final class BuiltinTypeDescriptors {
    */
   public static final TypeDescriptor<Quantity> QUANTITY = ScalarTypeDescriptor.ofTolerantText(
     Quantity.class,
-    Quantity::parse,
+    text -> payloadOrThrow(Value.measurableOf(text)),
     Value::measurableOf
   );
 
@@ -330,9 +331,20 @@ public final class BuiltinTypeDescriptors {
     return TypeDescriptor.of(
       Version.class.getName() + ":" + dialect.symbol(),
       Version.class,
-      r -> requireDialect(Version.parseQualified(r.readString(0, SLOT)), dialect),
+      r -> requireDialect(versionFrom(r.readString(0, SLOT)), dialect),
       (w, v) -> w.writeString(0, SLOT, v.toString())
     );
+  }
+
+  private static Version versionFrom(String qualified) {
+    return payloadOrThrow(Value.qualifiedVersionOf(qualified));
+  }
+
+  private static <T> T payloadOrThrow(Value<T> parsed) {
+    if (parsed instanceof ErrorValue<T> failed) {
+      throw new IllegalArgumentException(failed.throwable().getMessage(), failed.throwable());
+    }
+    return parsed.unbox();
   }
 
   private static Version requireDialect(Version version, VersionDialect dialect) {

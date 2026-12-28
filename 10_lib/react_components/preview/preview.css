@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  background: var(--zm-background);
+  color: var(--zm-text);
+  font-family: var(--zm-font-sans);
+}
+.zm-demo {
+  padding: var(--zm-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--zm-space-5);
+}
+.zm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zm-space-2);
+  align-items: center;
+}
+.zm-demo__caption {
+  margin: 0;
+  color: var(--zm-text-muted);
+}

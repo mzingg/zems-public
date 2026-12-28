@@ -1,4 +1,5 @@
-/** @jest-environment node */
+// @vitest-environment node
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {type NavGroup, navigation} from '@/docs-source/navigation';
 import {collectSources, type DocSource, readSource} from '@/docs-source/sources';
 import {createFixtureRepo, type FixtureRepo, MARKED_POM} from '@/docs-source/test-support/fixture-repo';
@@ -58,6 +59,10 @@ describe('navigation', () => {
           {label: 'ZEMS Alpha Documentation', href: '/alpha/docs'},
           {label: 'Setup', href: '/alpha/docs/setup'},
           {label: 'Diagram', href: '/alpha/docs/diagram'},
+          {label: 'Why alpha', href: '/alpha/docs/unique-capabilities'},
+          {label: 'Where alpha is heading', href: '/alpha/docs/direction'},
+          {label: 'Getting started', href: '/alpha/docs/getting-started'},
+          {label: 'Testing', href: '/alpha/docs/testing'},
           {label: 'Unlinked', href: '/alpha/docs/unlinked'},
           ALPHA_SOURCE,
         ],
@@ -86,6 +91,10 @@ describe('navigation', () => {
       'ZEMS Alpha Documentation',
       'Setup',
       'Diagram',
+      'Why alpha',
+      'Where alpha is heading',
+      'Getting started',
+      'Testing',
       'Appendix',
       'Unlinked',
       'Source',

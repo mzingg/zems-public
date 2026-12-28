@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * One slot of a {@link StructuredTypeDescriptor}. The id is the binary wire identity and must be unique within a
- * descriptor (ids below 24 encode as a single CBOR byte); the name and aliases are JSON-only, primary name first. A
- * {@code null} {@code defaultOrNull} marks the slot as required; the accessor maps the owning record to the slot value.
+ * One slot of a {@link StructuredTypeDescriptor}. The id is the wire identity in binary and JSON and must be unique
+ * within a descriptor (ids below 24 encode as a single CBOR byte). A name or an alias is a wire key only in JSON and
+ * only if it is reserved, which means that it starts with {@code $} or {@code __}. A {@code null} {@code defaultOrNull}
+ * marks the slot as required; the accessor maps the owning record to the slot value.
  */
 public record SlotSpec<T>(
   int id,

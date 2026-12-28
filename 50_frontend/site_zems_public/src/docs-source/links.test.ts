@@ -1,8 +1,10 @@
-/** @jest-environment node */
+// @vitest-environment node
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {BrokenDocLinkError, headingIndex, type HeadingIndex, resolveLink, rewriteRaw} from '@/docs-source/links';
 import {collectSources, type DocSource} from '@/docs-source/sources';
 import {
   ALPHA_DOCS_README,
+  ALPHA_DOCS_TWIN,
   createFixtureRepo,
   type FixtureRepo,
   SUITE_GUIDE,
@@ -50,7 +52,7 @@ describe('links', () => {
   });
 
   describe('resolveLink', () => {
-    it.each(['https://zems.dev', 'mailto:someone@example.org'])('leaves the external URL %p unchanged', (url) => {
+    it.each(['https://zems.dev', 'mailto:someone@example.org'])('leaves the external URL %j unchanged', (url) => {
       expect(resolveLink(url, source('docs/guide.md'), sources, headings)).toEqual({kind: 'external', url});
     });
 
@@ -128,11 +130,7 @@ describe('links', () => {
     it('points link targets at twins and leaves every other byte unchanged', () => {
       const raw = rewriteRaw(ALPHA_DOCS_README, source('10_lib/alpha/docs/README.md'), sources, headings);
 
-      expect(raw).toBe(
-        ALPHA_DOCS_README.replace('](setup.md)', '](/alpha/docs/setup.md)')
-          .replace('](diagram.md#a-heading)', '](/alpha/docs/diagram.md#a-heading)')
-          .replace('](setup.md#setup-heading)', '](/alpha/docs/setup.md#setup-heading)')
-      );
+      expect(raw).toBe(ALPHA_DOCS_TWIN);
       expect(raw).toContain('[not a link](missing.md)');
       expect(raw).toContain('[the site](https://zems.dev)');
     });
@@ -162,6 +160,7 @@ describe('links', () => {
       );
 
       expect(error).toBeInstanceOf(BrokenDocLinkError);
+      expect(error.name).toBe('BrokenDocLinkError');
       expect(error.message).toBe(
         "Broken link in docs/guide.md: 'missing.md' — docs/missing.md is not a published document."
       );

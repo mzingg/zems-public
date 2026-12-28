@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Versioned wire envelope (mode, header, terminator, checksum) consumed by the state readers and writers. {@link V1} is
- * the only protocol version; callers reach I/O through {@link ValueIo}, which configures a {@code V1} under the hood.
+ * the only protocol version. Callers reach I/O through {@link ValueIo}, which configures a {@code V1} internally.
  */
 public sealed interface Protocol permits Protocol.V1 {
   Mode mode();

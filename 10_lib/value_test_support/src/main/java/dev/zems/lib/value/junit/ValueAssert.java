@@ -242,6 +242,24 @@ public final class ValueAssert extends AbstractAssert<ValueAssert, Value<?>> {
     return this;
   }
 
+  /** Asserts the value means the same as {@code expected}, as {@link Value#isEquivalentTo} defines it. */
+  public ValueAssert isEquivalentTo(Value<?> expected) {
+    isNotNull();
+    if (!actual.isEquivalentTo(expected)) {
+      failWithMessage("%nExpecting:%n  <%s>%nto be equivalent to:%n  <%s>", actual, expected);
+    }
+    return this;
+  }
+
+  /** Asserts the value does not mean the same as {@code other}; a {@code null} passes. */
+  public ValueAssert isNotEquivalentTo(Value<?> other) {
+    isNotNull();
+    if (actual.isEquivalentTo(other)) {
+      failWithMessage("%nExpecting:%n  <%s>%nnot to be equivalent to:%n  <%s>", actual, other);
+    }
+    return this;
+  }
+
   /** Hands the payload to a standard AssertJ {@link ObjectAssert}; fails when the value is a state marker. */
   public ObjectAssert<Object> extractingValue() {
     isNotNull();
